@@ -33,7 +33,8 @@ create table sessions (
   status text not null check (status in ('upcoming', 'active', 'completed')),
   type text not null check (type in ('Assessment', 'Test', 'Quiz', 'Workshop')),
   duration text not null,
-  test_link text
+  test_link text,
+  session_code text -- Code that students need to enter to mark attendance
 );
 
 -- 3. Tests Table
@@ -41,7 +42,10 @@ create table tests (
   id uuid primary key default gen_random_uuid(),
   session_id text references sessions(id) on delete cascade,
   title text not null,
-  created_at timestamp with time zone default now()
+  created_at timestamp with time zone default now(),
+  is_published boolean default false,
+  created_by_role text,
+  allow_resubmit boolean default false
 );
 
 -- 4. Questions Table
@@ -50,7 +54,8 @@ create table questions (
   test_id uuid references tests(id) on delete cascade,
   question text not null,
   options jsonb not null, -- array of strings
-  correct_answer integer not null
+  correct_answer integer,
+  type text not null default 'mcq' -- 'mcq' or 'text'
 );
 
 -- 5. Attendance Table
@@ -77,4 +82,6 @@ create table admins (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
   password_hash text not null
-); 
+);
+
+-- Run check_test_scores_table.sql to verify table structure

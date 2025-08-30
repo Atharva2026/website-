@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import { CheckCircle, Clock, MapPin, Calendar, Users, UserCheck } from "lucide-react"
 import Link from "next/link"
-import { setAttendance } from "@/lib/supabaseApi"
+import { setAttendance as setAttendanceApi } from "@/lib/supabaseApi"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { StudentLoginForm } from "@/components/student-login-form"
 import { StudentRegistrationForm } from "@/components/student-registration-form"
@@ -56,7 +56,12 @@ export default function AttendancePage() {
     setSessions(sessionList)
     if (user && user.id) {
       const att = await getAttendanceByStudentId(user.id)
-      setAttendance(att)
+      // Convert array to object with session_id as key
+      const attendanceObj = att.reduce((acc: any, record: any) => {
+        acc[record.session_id] = record.status
+        return acc
+      }, {})
+      setAttendance(attendanceObj)
     }
   }
 
@@ -76,8 +81,14 @@ export default function AttendancePage() {
     // Find the selected session object
     const sessionObj = sessions.find((s) => s.id === selectedSession)
     console.log('Selected session object:', sessionObj);
-    if (!sessionObj || !sessionObj.session_code) {
-      console.error('Session object or session_code not found:', { sessionObj, selectedSession });
+    if (!sessionObj) {
+      console.error('Session object not found:', { sessionObj, selectedSession });
+      toast({ title: "Error", description: "Session not found. Please contact admin.", variant: "destructive" })
+      return
+    }
+    // Check if session code is set for this session
+    if (!sessionObj.session_code) {
+      console.error('Session code not set for session:', sessionObj);
       toast({ title: "Error", description: "Session code not set for this session. Please contact admin.", variant: "destructive" })
       return
     }
@@ -95,8 +106,8 @@ export default function AttendancePage() {
     try {
       // Debug: log what is being sent
       console.log('Marking attendance:', { student_id: user.id, session_id: selectedSession, status: "present" })
-      // Mark attendance in Supabase
-      await setAttendance({ student_id: user.id, session_id: selectedSession, status: "present" })
+      // Mark attendance in Supabase - fix function call
+      await setAttendanceApi(selectedSession, user.id, "present")
       // Debug: log what is returned
       console.log('Attendance marked successfully')
       
@@ -104,6 +115,9 @@ export default function AttendancePage() {
       // Always fetch the latest attendance from Supabase
       await fetchSessionsAndAttendance()
       if (refreshUserData) await refreshUserData()
+      
+      // Dispatch event to notify other components
+      window.dispatchEvent(new CustomEvent("attendanceUpdated"))
     } catch (error) {
       console.error('Supabase setAttendance error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to mark attendance';
@@ -116,7 +130,7 @@ export default function AttendancePage() {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Auth Modal */}
-      <Dialog open={showAuthModal}>
+      {/* <Dialog open={showAuthModal}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{authMode === 'login' ? 'Log In to Self-Attendance' : 'Register as New Student'}</DialogTitle>
@@ -130,7 +144,28 @@ export default function AttendancePage() {
             </div>
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
+      <Dialog open={showAuthModal} onOpenChange={(isOpen) => setShowAuthModal(isOpen)}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>
+        {authMode === 'login' ? 'Log In to Self-Attendance' : 'Register as New Student'}
+      </DialogTitle>
+    </DialogHeader>
+    <div className="flex flex-col gap-4">
+      {authMode === 'login' ? <StudentLoginForm /> : <StudentRegistrationForm />}
+      <div className="flex justify-center gap-2 mt-2">
+        <Button
+          variant="link"
+          onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+        >
+          {authMode === 'login' ? 'New user? Register' : 'Already a user? Log in'}
+        </Button>
+      </div>
+    </div>
+  </DialogContent>
+</Dialog>
+
 
       {/* Main Attendance UI */}
       {isAuthenticated && user && (
@@ -159,7 +194,6 @@ export default function AttendancePage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {/* Session code input restored */}
                 <Input
                   className="w-48"
                   placeholder="Enter session code"

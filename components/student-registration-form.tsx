@@ -31,18 +31,79 @@ export function StudentRegistrationForm() {
     dateOfBirth: undefined as Date | undefined,
     branch: "",
     division: "",
-    gender: "",
-    address: "",
     sgpaSem1: "",
     sgpaSem2: "",
+    gender: "",
+    currentAddress: "",
+    permanentAddress:"",
+    mobileNumber:""
+  })
+
+  const [errors, setErrors] = useState({
+    email: "",
+    mobileNumber: ""
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
 
+  // Email validation function
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  // Mobile number validation function
+  const validateMobileNumber = (mobile: string): boolean => {
+    const mobileRegex = /^[0-9]{10}$/
+    return mobileRegex.test(mobile)
+  }
+
+  // Handle email change with validation
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const email = e.target.value
+    setFormData({ ...formData, email })
+    
+    if (email && !validateEmail(email)) {
+      setErrors({ ...errors, email: "Please enter a valid email address" })
+    } else {
+      setErrors({ ...errors, email: "" })
+    }
+  }
+
+  // Handle mobile number change with validation
+  const handleMobileNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const mobile = e.target.value.replace(/\D/g, '') // Remove non-digits
+    
+    // Limit to 10 digits
+    if (mobile.length <= 10) {
+      setFormData({ ...formData, mobileNumber: mobile })
+      
+      if (mobile.length > 0 && mobile.length < 10) {
+        setErrors({ ...errors, mobileNumber: "Mobile number must be exactly 10 digits" })
+      } else if (mobile.length === 10) {
+        setErrors({ ...errors, mobileNumber: "" })
+      } else {
+        setErrors({ ...errors, mobileNumber: "" })
+      }
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Validate email
+    if (!validateEmail(formData.email)) {
+      toast({ title: "Error", description: "Please enter a valid email address", variant: "destructive" })
+      return
+    }
+
+    // Validate mobile number
+    if (!validateMobileNumber(formData.mobileNumber)) {
+      toast({ title: "Error", description: "Mobile number must be exactly 10 digits", variant: "destructive" })
+      return
+    }
 
     // Basic validation
     if (
@@ -55,7 +116,9 @@ export function StudentRegistrationForm() {
       !formData.branch ||
       !formData.division ||
       !formData.gender ||
-      !formData.address
+      !formData.currentAddress ||
+      !formData.permanentAddress ||
+      !formData.mobileNumber
     ) {
       toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" })
       return
@@ -89,12 +152,13 @@ export function StudentRegistrationForm() {
         branch: formData.branch,
         division: formData.division,
         gender: formData.gender,
-        address: formData.address,
-        sgpa_sem1: formData.sgpaSem1,
-        sgpa_sem2: formData.sgpaSem2,
-        registration_date: new Date().toISOString(),
+        current_address: formData.currentAddress,
+        permanent_address: formData.permanentAddress,
+        sgpa_sem1: formData.sgpaSem1 || null,
+        sgpa_sem2: formData.sgpaSem2 || null,
         is_paid: false,
         mentor: ["Kaushik", "Meghraj", "Shailesh", "Darshan"][Math.floor(Math.random() * 4)],
+        mobile_number : formData.mobileNumber
       }
       await createOrUpdateStudent(newStudent)
 
@@ -112,9 +176,17 @@ export function StudentRegistrationForm() {
         branch: "",
         division: "",
         gender: "",
-        address: "",
+        currentAddress: "",
+        permanentAddress: "",
         sgpaSem1: "",
         sgpaSem2: "",
+        mobileNumber:""
+      })
+
+      // Reset errors
+      setErrors({
+        email: "",
+        mobileNumber: ""
       })
 
       setTimeout(() => router.push("/login"), 2000)
@@ -170,10 +242,12 @@ export function StudentRegistrationForm() {
             id="email"
             type="email"
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            onChange={handleEmailChange}
             placeholder="Email address"
+            className={errors.email ? "border-red-500" : ""}
             required
           />
+          {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
         </div>
         <div>
           <Label htmlFor="rollNumber">Roll Number *</Label>
@@ -233,9 +307,11 @@ export function StudentRegistrationForm() {
               </PopoverContent>
             </Popover>
           </div>
-          <p className="text-xs text-slate-500 mt-1">You can type the date or use the calendar picker</p>
+          <p className="text-xs text-slate-500 mt-1">  You can type the date</p>
         </div>
       </div>
+
+      
 
       {/* Branch & Division */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -271,6 +347,7 @@ export function StudentRegistrationForm() {
         </div>
       </div>
 
+      
       {/* SGPA Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -323,14 +400,40 @@ export function StudentRegistrationForm() {
           </div>
         </RadioGroup>
       </div>
-
+      <div>
+        <Label htmlFor="mobileNumber">Mobile Number *</Label>
+        <Input
+          id="mobileNumber"
+          type="tel"
+          value={formData.mobileNumber}
+          onChange={handleMobileNumberChange}
+          placeholder="10-digit mobile number"
+          maxLength={10}
+          className={errors.mobileNumber ? "border-red-500" : ""}
+          required
+        />
+        {errors.mobileNumber && <p className="text-red-500 text-xs mt-1">{errors.mobileNumber}</p>}
+        <p className="text-xs text-slate-500 mt-1">Enter exactly 10 digits</p>
+      </div>
       {/* Address */}
       <div>
-        <Label htmlFor="address">Address *</Label>
+        <Label htmlFor="currentAddress">Current Address *</Label>
         <Textarea
-          id="address"
-          value={formData.address}
-          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+          id="currentAddress"
+          value={formData.currentAddress}
+          onChange={(e) => setFormData({ ...formData, currentAddress: e.target.value })}
+          placeholder="Complete address"
+          rows={3}
+          required
+        />
+      </div>
+
+      <div>
+        <Label htmlFor="permanentAddress">permanent Address *</Label>
+        <Textarea
+          id="permanentAddress"
+          value={formData.permanentAddress}
+          onChange={(e) => setFormData({ ...formData, permanentAddress: e.target.value })}
           placeholder="Complete address"
           rows={3}
           required

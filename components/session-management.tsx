@@ -57,6 +57,7 @@ export function SessionManagement() {
     type: "Assessment" as string,
     duration: "",
     testLink: "",
+    sessionCode: "",
   })
   const { toast } = useToast()
 
@@ -88,6 +89,7 @@ export function SessionManagement() {
       type: "Assessment",
       duration: "",
       testLink: "",
+      sessionCode: "",
     })
   }
 
@@ -105,98 +107,87 @@ export function SessionManagement() {
   }
 
   const handleAddSession = async () => {
-    if (!formData.name || !formData.date || !formData.time || !formData.venue) {
+    if (!formData.name || !formData.date || !formData.time || !formData.venue || !formData.sessionCode) {
       toast({
         title: "Validation Error",
-        description: "Please fill in all required fields",
+        description: "Please fill in all required fields including session code",
         variant: "destructive",
       })
       return
     }
 
-    const newSession: DYSSession = {
-      id: generateSessionId(),
-      ...formData,
-      status: formData.status as 'upcoming' | 'active' | 'completed',
-      type: formData.type as 'Assessment' | 'Test' | 'Quiz' | 'Workshop',
-    }
+    try {
+      const newSession: DYSSession = {
+        id: generateSessionId(),
+        ...formData,
+        status: formData.status as 'upcoming' | 'active' | 'completed',
+        type: formData.type as 'Assessment' | 'Test' | 'Quiz' | 'Workshop',
+      }
 
-    const { error } = await supabaseApi.addSession(newSession)
-    if (error) {
-      toast({
-        title: "Error adding session",
-        description: error.message,
-        variant: "destructive",
-      })
-      return
-    }
-
-    setSessions([...sessions, newSession])
-
-    // Update all students to include the new session
-    const students = JSON.parse(localStorage.getItem("students") || "[]")
-    const updatedStudents = students.map((student: any) => ({
-      ...student,
-      attendance: {
-        ...student.attendance,
-        [newSession.id]: "not-attempted",
-      },
-    }))
-    localStorage.setItem("students", JSON.stringify(updatedStudents))
+      await supabaseApi.addSession(newSession)
+      
+          setSessions([...sessions, newSession])
 
     // Dispatch event to notify other components
     window.dispatchEvent(new CustomEvent("sessionsUpdated"))
 
-    toast({
-      title: "Success!",
-      description: `Session ${newSession.id} has been created`,
-    })
+      toast({
+        title: "Success!",
+        description: `Session ${newSession.id} has been created`,
+      })
 
-    resetForm()
-    setIsAddDialogOpen(false)
+      resetForm()
+      setIsAddDialogOpen(false)
+    } catch (error: any) {
+      toast({
+        title: "Error adding session",
+        description: error.message || "Failed to create session",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleEditSession = async () => {
-    if (!editingSession || !formData.name || !formData.date || !formData.time || !formData.venue) {
+    if (!editingSession || !formData.name || !formData.date || !formData.time || !formData.venue || !formData.sessionCode) {
       toast({
         title: "Validation Error",
-        description: "Please fill in all required fields",
+        description: "Please fill in all required fields including session code",
         variant: "destructive",
       })
       return
     }
 
-    const updatedSession: DYSSession = {
-      ...editingSession,
-      ...formData,
-      status: formData.status as 'upcoming' | 'active' | 'completed',
-      type: formData.type as 'Assessment' | 'Test' | 'Quiz' | 'Workshop',
-    }
+    try {
+      const updatedSession: DYSSession = {
+        ...editingSession,
+        ...formData,
+        status: formData.status as 'upcoming' | 'active' | 'completed',
+        type: formData.type as 'Assessment' | 'Test' | 'Quiz' | 'Workshop',
+      }
 
-    const { error } = await supabaseApi.updateSession(updatedSession)
-    if (error) {
+      await supabaseApi.updateSession(updatedSession)
+
+      const updatedSessions = sessions.map((s) => (s.id === editingSession.id ? updatedSession : s))
+      setSessions(updatedSessions)
+
+      // Dispatch event to notify other components
+      window.dispatchEvent(new CustomEvent("sessionsUpdated"))
+
+      toast({
+        title: "Success!",
+        description: `Session ${editingSession.id} has been updated`,
+      })
+
+      resetForm()
+      setEditingSession(null)
+      setIsEditDialogOpen(false)
+    } catch (error: any) {
       toast({
         title: "Error updating session",
-        description: error.message,
+        description: error.message || "Failed to update session",
         variant: "destructive",
       })
-      return
     }
-
-    const updatedSessions = sessions.map((s) => (s.id === editingSession.id ? updatedSession : s))
-    setSessions(updatedSessions)
-
-    // Dispatch event to notify other components
-    window.dispatchEvent(new CustomEvent("sessionsUpdated"))
-
-    toast({
-      title: "Success!",
-      description: `Session ${editingSession.id} has been updated`,
-    })
-
-    resetForm()
-    setEditingSession(null)
-    setIsEditDialogOpen(false)
   }
 
   const handleDeleteSession = async (sessionId: string) => {
@@ -213,20 +204,6 @@ export function SessionManagement() {
 
     const updatedSessions = sessions.filter((s) => s.id !== sessionId)
     setSessions(updatedSessions)
-
-    // Remove session from all students' attendance records
-    const students = JSON.parse(localStorage.getItem("students") || "[]")
-    const updatedStudents = students.map((student: any) => {
-      const { [sessionId]: removed, ...remainingAttendance } = student.attendance || {}
-      const { [sessionId]: removedScore, ...remainingScores } = student.testScores || {}
-
-      return {
-        ...student,
-        attendance: remainingAttendance,
-        testScores: remainingScores,
-      }
-    })
-    localStorage.setItem("students", JSON.stringify(updatedStudents))
 
     // Dispatch event to notify other components
     window.dispatchEvent(new CustomEvent("sessionsUpdated"))
@@ -249,6 +226,7 @@ export function SessionManagement() {
       type: session.type,
       duration: session.duration,
       testLink: session.testLink || "",
+      sessionCode: session.sessionCode || "",
     })
     setIsEditDialogOpen(true)
   }
@@ -296,7 +274,7 @@ export function SessionManagement() {
                 Add Session
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add New Session</DialogTitle>
               </DialogHeader>
@@ -404,6 +382,17 @@ export function SessionManagement() {
                     placeholder="e.g., https://example.com/test"
                   />
                 </div>
+                <div>
+                  <Label htmlFor="sessionCode">Session Code *</Label>
+                  <Input
+                    id="sessionCode"
+                    value={formData.sessionCode}
+                    onChange={(e) => setFormData({ ...formData, sessionCode: e.target.value.toUpperCase() })}
+                    placeholder="e.g., COMM2024"
+                    maxLength={12}
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Students need this code to mark attendance</p>
+                </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
@@ -424,6 +413,7 @@ export function SessionManagement() {
                 <TableHead>Type</TableHead>
                 <TableHead>Date & Time</TableHead>
                 <TableHead>Venue</TableHead>
+                <TableHead>Session Code</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -458,6 +448,11 @@ export function SessionManagement() {
                     <div className="flex items-center gap-1 text-sm">
                       <MapPin className="w-3 h-3" />
                       {session.venue}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm font-mono text-slate-700 dark:text-slate-200">
+                      {session.sessionCode || "-"}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -509,7 +504,7 @@ export function SessionManagement() {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Session</DialogTitle>
           </DialogHeader>
@@ -613,6 +608,17 @@ export function SessionManagement() {
                 onChange={(e) => setFormData({ ...formData, testLink: e.target.value })}
                 placeholder="e.g., https://example.com/test"
               />
+            </div>
+            <div>
+              <Label htmlFor="edit-sessionCode">Session Code *</Label>
+              <Input
+                id="edit-sessionCode"
+                value={formData.sessionCode}
+                onChange={(e) => setFormData({ ...formData, sessionCode: e.target.value.toUpperCase() })}
+                placeholder="e.g., COMM2024"
+                maxLength={12}
+              />
+              <p className="text-xs text-slate-500 mt-1">Students need this code to mark attendance</p>
             </div>
           </div>
           <DialogFooter>

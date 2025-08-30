@@ -46,14 +46,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Student | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false)
+  const [loading, setLoading] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
-    // Check for existing session (Supabase only, no localStorage)
-    // Optionally, you can persist user in sessionStorage or use Supabase Auth
-    setUser(null)
-    setIsAuthenticated(false)
-    setIsAdminAuthenticated(false)
+    // Restore user from localStorage if available
+    const storedUser = typeof window !== 'undefined' ? localStorage.getItem('studentUser') : null
+    if (storedUser) {
+      setUser(JSON.parse(storedUser))
+      setIsAuthenticated(true)
+    }
+    setLoading(false)
   }, [])
 
   const login = async (email: string, prnNumber: string): Promise<boolean> => {
@@ -66,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (s.prn_number?.trim().toLowerCase() === normalizedPrn)
     )
     if (student) {
-      setUser({
+      const userObj = {
         id: student.id,
         firstName: student.first_name,
         middleName: student.middle_name,
@@ -85,8 +88,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         registrationDate: student.registration_date,
         isPaid: student.is_paid,
         mentor: student.mentor,
-      })
+      }
+      setUser(userObj)
       setIsAuthenticated(true)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('studentUser', JSON.stringify(userObj))
+      }
       return true
     }
     return false
@@ -105,6 +112,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
     setIsAuthenticated(false)
     setIsAdminAuthenticated(false)
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('studentUser')
+    }
     router.push("/")
   }
 
@@ -126,12 +136,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       is_paid: updatedUser.isPaid,
     })
     setUser(updatedUser)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('studentUser', JSON.stringify(updatedUser))
+    }
   }
 
   const refreshUserData = async () => {
     if (!user) return
     const fresh = await getStudentById(user.id)
-    setUser({
+    const freshUser = {
       id: fresh.id,
       firstName: fresh.first_name,
       middleName: fresh.middle_name,
@@ -150,7 +163,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       registrationDate: fresh.registration_date,
       isPaid: fresh.is_paid,
       mentor: fresh.mentor,
-    })
+    }
+    setUser(freshUser)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('studentUser', JSON.stringify(freshUser))
+    }
+  }
+
+  if (loading) {
+    return <div className="w-full h-screen flex items-center justify-center text-lg text-blue-600">Loading...</div>
   }
 
   return (

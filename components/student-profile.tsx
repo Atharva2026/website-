@@ -4,6 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { User, Mail, Calendar, MapPin, GraduationCap, CreditCard } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button"
+import { ChangeEvent, useState } from "react"
+import * as supabaseApi from "@/lib/supabaseApi"
+import { toast } from "@/components/ui/use-toast"
 
 interface Student {
   id: string
@@ -31,6 +37,73 @@ interface StudentProfileProps {
 }
 
 export function StudentProfile({ student }: StudentProfileProps) {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files.length > 0) {
+      setSelectedFile(event.target.files[0])
+    }
+  }
+
+  const handleUpload = async () => {
+    if (!selectedFile || !student) return
+
+    setUploading(true)
+    try {
+      if (!selectedFile || !student || !student.id) {
+        toast({
+          title: "Error!",
+          description: "No file selected or student data missing.",
+          variant: "destructive",
+        })
+        return
+      }
+
+      setUploading(true)
+      const fileExt = selectedFile.name.split(".").pop()
+      const filePath = `${student.id}-${Math.random()}.${fileExt}`
+
+      console.log("Attempting to upload file:", selectedFile.name, "with path:", filePath);
+      console.log("File details:", {
+        name: selectedFile.name,
+        type: selectedFile.type,
+        size: selectedFile.size,
+      });
+
+      const publicUrl = await supabaseApi.uploadProfilePicture(
+        selectedFile,
+        filePath
+      )
+
+      if (publicUrl) {
+        // Update student's profile photo URL in the database
+        await supabaseApi.createOrUpdateStudent({
+          ...student,
+          profilePhoto: publicUrl,
+        })
+
+        toast({
+          title: "Success!",
+          description: "Profile picture updated successfully.",
+        })
+        // Optionally, trigger a re-fetch of student data in the parent component
+      } else {
+        throw new Error("Failed to get public URL.")
+      }
+    } catch (error: any) {
+      console.error("Error uploading profile picture:", error)
+      toast({
+        title: "Error!",
+        description: `Failed to update profile picture: ${error.message}`,
+        variant: "destructive",
+      })
+    } finally {
+      setUploading(false)
+      setSelectedFile(null) // Clear selected file after upload attempt
+    }
+  }
+
   return (
     <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl">
       <CardHeader>
@@ -50,6 +123,23 @@ export function StudentProfile({ student }: StudentProfileProps) {
                 {student.lastName[0]}
               </AvatarFallback>
             </Avatar>
+            <div className="w-full max-w-sm mt-4">
+              <Label htmlFor="profile-picture" className="sr-only">Upload Profile Picture</Label>
+              <Input
+                id="profile-picture"
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="mb-2"
+              />
+              <Button
+                onClick={handleUpload}
+                disabled={!selectedFile || uploading}
+                className="w-full"
+              >
+                {uploading ? "Uploading..." : "Upload Picture"}
+              </Button>
+            </div>
             <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
               {student.firstName} {student.middleName} {student.lastName}
             </h3>

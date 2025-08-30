@@ -100,9 +100,12 @@ export function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo and Brand */}
           <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src="/images/logo.png"
+              alt="Ethicraft Club Logo"
+              className="w-8 h-8 rounded-lg"
+              style={{ objectFit: "contain" }}
+            />
             <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               Ethicraft Club
             </span>
@@ -179,10 +182,12 @@ export function Navbar() {
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
+                <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full"
+                >
+
                   {currentUser ? (
                     <Avatar className="w-8 h-8">
-                      <AvatarImage src={user?.profilePhoto || "/placeholder.svg"} alt={currentUser.name} />
+                      <AvatarImage src={user?.profilePhoto || "/placeholder-user.jpg"} alt={currentUser.name} />
                       <AvatarFallback className={`text-white text-xs font-semibold ${currentUser.color}`}>
                         {currentUser.avatar}
                       </AvatarFallback>
@@ -324,9 +329,32 @@ export function Navbar() {
             </DropdownMenu>
 
             {/* Mobile menu button */}
-            <Button variant="ghost" size="icon" className="md:hidden w-9 h-9 rounded-full">
-              <Menu className="w-4 h-4" />
-            </Button>
+            {/* Mobile menu dropdown using DropdownMenu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden w-9 h-9 rounded-full"
+                >
+                  <Menu className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 md:hidden">
+                <DropdownMenuItem asChild>
+                  <Link href="/" className="w-full">Home Page</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/attendance" className="w-full">Self-Attendance Portal</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/settings" className="w-full">Settings</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
           </div>
         </div>
       </div>

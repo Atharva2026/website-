@@ -8,7 +8,7 @@ import * as supabaseApi from "@/lib/supabaseApi"
 
 function DonutChart({ data, title, centerValue }: { data: any[]; title: string; centerValue: string }) {
   return (
-    <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-lg">
+    <Card className="shadow-lg">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg font-semibold text-slate-800 dark:text-white text-center">{title}</CardTitle>
       </CardHeader>
@@ -59,50 +59,76 @@ export function ScoreboardCharts() {
 
   const calculateAttendanceData = async (user: any) => {
     if (user) {
-      const { data: attendanceData, error } = await supabaseApi.getAttendanceData(user.id)
-      if (error) {
-        console.error("Error fetching attendance data:", error)
-        return
-      }
+      try {
+        // Get sessions to calculate total
+        const sessions = await supabaseApi.getSessions()
+        const totalSessions = sessions.length
 
-      if (attendanceData && attendanceData.length > 0) {
-        const presentCount = attendanceData.filter((status) => status === "present").length
-        const absentCount = attendanceData.filter((status) => status === "absent").length
-        const notAttemptedCount = attendanceData.filter((status) => status === "not-attempted").length
-        const totalSessions = attendanceData.length
+        // Get attendance data for this specific user
+        const attendanceData = await supabaseApi.getAttendanceByStudentId(user.id)
+        
+        if (attendanceData && attendanceData.length > 0) {
+          const presentCount = attendanceData.filter((record: any) => record.status === "present").length
+          const absentCount = attendanceData.filter((record: any) => record.status === "absent").length
+          const notAttemptedCount = totalSessions - presentCount - absentCount
 
-        const presentPercentage = totalSessions > 0 ? (presentCount / totalSessions) * 100 : 0
-        const absentPercentage = totalSessions > 0 ? (absentCount / totalSessions) * 100 : 0
-        const notAttemptedPercentage = totalSessions > 0 ? (notAttemptedCount / totalSessions) * 100 : 100
+          const presentPercentage = totalSessions > 0 ? (presentCount / totalSessions) * 100 : 0
+          const absentPercentage = totalSessions > 0 ? (absentCount / totalSessions) * 100 : 0
+          const notAttemptedPercentage = totalSessions > 0 ? (notAttemptedCount / totalSessions) * 100 : 100
 
-        setAttendanceData([
-          { name: "Present", value: presentPercentage, color: "#10b981" },
-          { name: "Absent", value: absentPercentage, color: "#ef4444" },
-          { name: "Not Attempted", value: notAttemptedPercentage, color: "#6b7280" },
-        ])
-
-        setAttendanceRate(`${Math.round(presentPercentage)}%`)
-
-        // Calculate test scores if available
-        const { data: scoreData, error: scoreError } = await supabaseApi.getScoreData(user.id)
-        if (scoreError) {
-          console.error("Error fetching score data:", scoreError)
-          return
-        }
-
-        if (scoreData && scoreData.length > 0) {
-          const scores = scoreData.filter((score) => score > 0)
-          const avgScore = scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0
-          const achievedPercentage = avgScore
-          const remainingPercentage = 100 - avgScore
-
-          setScoreData([
-            { name: "Achieved", value: achievedPercentage, color: "#3b82f6" },
-            { name: "Remaining", value: remainingPercentage, color: "#e2e8f0" },
+          setAttendanceData([
+            { name: "Present", value: presentPercentage, color: "#10b981" },
+            { name: "Absent", value: absentPercentage, color: "#ef4444" },
+            { name: "Not Attempted", value: notAttemptedPercentage, color: "#6b7280" },
           ])
 
-          setAverageScore(`${Math.round(avgScore)}%`)
+          setAttendanceRate(`${Math.round(presentPercentage)}%`)
+
+          // Calculate test scores if available
+          try {
+            const scoreData = await supabaseApi.getScoreData(user.id)
+            console.log("Raw scoreData from Supabase:", scoreData) // Add this log
+            if (scoreData && scoreData.length > 0) {
+              const scores = scoreData.map((record: any) => record.score)
+              const avgScore = scores.length > 0 ? scores.reduce((sum: number, score: number) => sum + score, 0) / scores.length : 0
+              console.log("Calculated average score:", avgScore) // Add this log
+              const achievedPercentage = avgScore
+              const remainingPercentage = 100 - avgScore
+
+              setScoreData([
+                { name: "Achieved", value: achievedPercentage, color: "#3b82f6" },
+                { name: "Remaining", value: remainingPercentage, color: "#e2e8f0" },
+              ])
+
+              setAverageScore(`${Math.round(avgScore)}%`)
+            } else {
+              // No test scores yet
+              setScoreData([
+                { name: "Achieved", value: 0, color: "#3b82f6" },
+                { name: "Remaining", value: 100, color: "#e2e8f0" },
+              ])
+              setAverageScore("0%")
+            }
+          } catch (scoreError) {
+            console.error("Error fetching score data:", scoreError)
+            // Set default values on error
+            setScoreData([
+              { name: "Achieved", value: 0, color: "#3b82f6" },
+              { name: "Remaining", value: 100, color: "#e2e8f0" },
+            ])
+            setAverageScore("0%")
+          }
+        } else {
+          // No attendance data yet
+          setAttendanceData([
+            { name: "Present", value: 0, color: "#10b981" },
+            { name: "Absent", value: 0, color: "#ef4444" },
+            { name: "Not Attempted", value: 100, color: "#6b7280" },
+          ])
+          setAttendanceRate("0%")
         }
+      } catch (error) {
+        console.error("Error calculating attendance data:", error)
       }
     }
   }
@@ -112,30 +138,21 @@ export function ScoreboardCharts() {
   }, [user])
 
   useEffect(() => {
-    const handleStorageChange = () => {
-      // Reload user data when localStorage changes
-      const currentUser = localStorage.getItem("currentUser")
-      if (currentUser) {
-        const updatedUser = JSON.parse(currentUser)
-        // Force re-calculation of attendance and scores
-        calculateAttendanceData(updatedUser)
-      }
+    const handleAttendanceUpdate = () => {
+      // Force re-calculation of attendance and scores when attendance is updated
+      calculateAttendanceData(user)
     }
 
-    // Listen for storage changes
-    window.addEventListener("storage", handleStorageChange)
-
-    // Also listen for custom events for same-tab updates
-    window.addEventListener("attendanceUpdated", handleStorageChange)
+    // Listen for custom events for attendance updates
+    window.addEventListener("attendanceUpdated", handleAttendanceUpdate)
 
     return () => {
-      window.removeEventListener("storage", handleStorageChange)
-      window.removeEventListener("attendanceUpdated", handleStorageChange)
+      window.removeEventListener("attendanceUpdated", handleAttendanceUpdate)
     }
-  }, [])
+  }, [user])
 
   return (
-    <div className="space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <DonutChart data={attendanceData} title="Attendance Rate" centerValue={attendanceRate} />
       <DonutChart data={scoreData} title="Score Total" centerValue={averageScore} />
     </div>

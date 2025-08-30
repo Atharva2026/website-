@@ -4,54 +4,19 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { QrCode, IndianRupee } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export function QRPaymentSection() {
-  const [isPaid, setIsPaid] = useState(false)
-
   return (
-    <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl">
-      <CardHeader className="text-center">
-        <CardTitle className="flex items-center justify-center gap-2">
-          <IndianRupee className="w-5 h-5" />
-          Payment Required
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-center space-y-6">
-        {/* QR Code Placeholder */}
-        <div className="flex justify-center">
-          <div className="w-48 h-48 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg flex items-center justify-center border-2 border-dashed border-blue-300 dark:border-blue-700">
-            <div className="text-center">
-              <QrCode className="w-16 h-16 mx-auto text-blue-600 dark:text-blue-400 mb-2" />
-              <p className="text-sm text-slate-600 dark:text-slate-400">QR Code</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Payment Info */}
-        <div className="space-y-2">
-          <p className="text-2xl font-bold text-slate-800 dark:text-white">Pay ₹500 to complete registration</p>
-          <p className="text-slate-600 dark:text-slate-400">Scan to Pay</p>
-        </div>
-
-        {/* Mock Payment Confirmation */}
-        <div className="flex items-center space-x-2 justify-center">
-          <Checkbox id="payment-confirmation" checked={isPaid} onCheckedChange={setIsPaid} />
-          <label
-            htmlFor="payment-confirmation"
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-          >
-            Mark as Paid (Mock Confirmation)
-          </label>
-        </div>
-
-        {isPaid && (
-          <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-            <p className="text-green-800 dark:text-green-200 text-sm font-medium">
-              ✓ Payment confirmed! You can now access your dashboard after login.
-            </p>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <div className="p-6 bg-white rounded-xl shadow border border-slate-200 flex flex-col items-center">
+      <h2 className="text-xl font-bold mb-4">Payment Required</h2>
+      <Button
+        className="w-full py-3 text-lg font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+        onClick={() => window.open('https://rzp.io/rzp/Ethic-raftPayTest', '_blank')}
+      >
+        PAY HERE
+      </Button>
+      <p className="mt-4 text-center text-slate-700">Pay ₹500 to complete registration !</p>
+    </div>
   )
 }

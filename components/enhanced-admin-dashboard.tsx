@@ -66,7 +66,8 @@ interface Question {
   id: string
   question: string
   options: string[]
-  correctAnswer: number
+  correctAnswer: number | null
+  type: 'mcq' | 'text'
 }
 interface Test {
   id: string
@@ -88,9 +89,9 @@ function TestEditor({ sessionId, test, onSave, onCancel }: {
   const handleAddQuestion = () => {
     setQuestions([
       ...questions,
-      { id: Date.now().toString(), question: "", options: ["", "", "", ""], correctAnswer: 0 },
-    ])
-  }
+      { id: Date.now().toString(), question: '', options: ['', '', '', ''], correctAnswer: 0, type: 'mcq' },
+    ]);
+  };
   const handleRemoveQuestion = (qid: string) => {
     setQuestions(questions.filter((q) => q.id !== qid))
   }
@@ -105,12 +106,29 @@ function TestEditor({ sessionId, test, onSave, onCancel }: {
   const handleCorrectAnswerChange = (qid: string, idx: number) => {
     setQuestions(questions.map((q) => (q.id === qid ? { ...q, correctAnswer: idx } : q)))
   }
+  const handleTypeChange = (qid: string, value: 'mcq' | 'text') => {
+    setQuestions(questions.map((q) =>
+      q.id === qid
+        ? {
+            ...q,
+            type: value,
+            // Reset options/correctAnswer if switching to text
+            options: value === 'mcq' ? (q.options.length ? q.options : ['', '', '', '']) : [],
+            correctAnswer: value === 'mcq' ? (typeof q.correctAnswer === 'number' ? q.correctAnswer : 0) : null,
+          }
+        : q
+    ));
+  };
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return setError("Test title is required")
     if (questions.length === 0) return setError("At least one question is required")
     for (const q of questions) {
-      if (!q.question.trim() || q.options.some((opt) => !opt.trim())) return setError("All questions and options must be filled")
+      if (!q.question.trim()) return setError('All questions must have text');
+      if (q.type === 'mcq') {
+        if (q.options.length < 2 || q.options.some((opt) => !opt.trim())) return setError('All MCQ options must be filled');
+        if (typeof q.correctAnswer !== 'number' || q.correctAnswer < 0 || q.correctAnswer >= q.options.length) return setError('Select a valid correct answer for each MCQ');
+      }
     }
     setError("")
     onSave({ id: test?.id || Date.now().toString(), title, questions })
@@ -133,16 +151,29 @@ function TestEditor({ sessionId, test, onSave, onCancel }: {
                 <label className="font-medium">Q{qIdx + 1}</label>
                 <button type="button" className="btn btn-xs btn-danger" onClick={() => handleRemoveQuestion(q.id)}>Remove</button>
               </div>
-              <input className="w-full mb-2 p-2 border rounded" value={q.question} onChange={e => handleQuestionChange(q.id, e.target.value)} placeholder="Enter question text" />
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                {q.options.map((opt, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <input type="radio" name={`correct-${q.id}`} checked={q.correctAnswer === idx} onChange={() => handleCorrectAnswerChange(q.id, idx)} />
-                    <input className="flex-1 p-2 border rounded" value={opt} onChange={e => handleOptionChange(q.id, idx, e.target.value)} placeholder={`Option ${idx + 1}`} />
-                  </div>
-                ))}
+              <div className="flex gap-2 mb-2">
+                <input className="w-full p-2 border rounded" value={q.question} onChange={e => handleQuestionChange(q.id, e.target.value)} placeholder="Enter question text" />
+                <select className="p-2 border rounded" value={q.type} onChange={e => handleTypeChange(q.id, e.target.value as 'mcq' | 'text')}>
+                  <option value="mcq">MCQ</option>
+                  <option value="text">Text Input</option>
+                </select>
               </div>
-              <div className="text-xs text-slate-500">Select the correct answer</div>
+              {q.type === 'mcq' && (
+                <>
+                  <div className="grid grid-cols-2 gap-2 mb-2">
+                    {q.options.map((opt, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input type="radio" name={`correct-${q.id}`} checked={q.correctAnswer === idx} onChange={() => handleCorrectAnswerChange(q.id, idx)} />
+                        <input className="flex-1 p-2 border rounded" value={opt} onChange={e => handleOptionChange(q.id, idx, e.target.value)} placeholder={`Option ${idx + 1}`} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-xs text-slate-500">Select the correct answer</div>
+                </>
+              )}
+              {q.type === 'text' && (
+                <div className="text-xs text-slate-500 mb-2">This will be a text input question. No options or correct answer required.</div>
+              )}
             </div>
           ))}
         </div>
@@ -272,7 +303,7 @@ export function EnhancedAdminDashboard() {
   // Update the updateAttendance function to use Supabase
   const updateAttendance = async (studentId: string, sessionId: string, status: "present" | "absent" | "not-attempted") => {
     try {
-      await setAttendance({ student_id: studentId, session_id: sessionId, status })
+      await setAttendance(sessionId, studentId, status)
       toast({ title: "Attendance Updated", description: `Attendance for session updated to ${status}.` })
       // Optionally, refresh students or attendance data here
     } catch (error) {
@@ -283,7 +314,6 @@ export function EnhancedAdminDashboard() {
   const deleteStudent = (studentId: string) => {
     const updatedStudents = students.filter((student) => student.id !== studentId)
     setStudents(updatedStudents)
-    localStorage.setItem("students", JSON.stringify(updatedStudents))
     toast({ title: "Success!", description: "Student deleted successfully" })
   }
 
@@ -770,11 +800,12 @@ export function EnhancedAdminDashboard() {
                     if (!sessionTest) {
                       // Create the test (without questions and without id)
                       const { id, ...testData } = testObj; // Remove id if present
-                      const created = await createTest({ title: testData.title, session_id: activeSession });
-                      testId = created?.[0]?.id;
+                      const created = await createTest(activeSession, testData.title);
+                      testId = created && created.id ? created.id : null;
                     } else {
                       // Optionally, update the test title if changed (implement updateTest if needed)
                       // For now, just delete old questions and re-insert
+                      testId = sessionTest.id;
                     }
                     if (!testId) throw new Error('Failed to create or find test id');
                     // If editing, delete old questions first
@@ -789,8 +820,9 @@ export function EnhancedAdminDashboard() {
                       await createQuestion({
                         test_id: testId,
                         question: q.question,
-                        options: q.options,
-                        correct_answer: q.correctAnswer
+                        options: q.type === 'mcq' ? q.options : [],
+                        correct_answer: q.type === 'mcq' ? q.correctAnswer : null,
+                        type: q.type,
                       });
                     }
                     // After saving, reload the test and its questions

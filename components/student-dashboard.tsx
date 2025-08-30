@@ -1,8 +1,7 @@
 "use client"
 
 import { StudentProfile } from "@/components/student-profile"
-import { ScoreBreakdown } from "@/components/score-breakdown"
-import { PerformanceTrend } from "@/components/performance-trend"
+import {PerformanceTrend} from "@/components/performance-trend"
 import { ScoreboardCharts } from "@/components/scoreboard-charts"
 import { AttendanceTable } from "@/components/attendance-table"
 import { UpcomingTests } from "@/components/upcoming-tests"
@@ -37,11 +36,11 @@ interface StudentDashboardProps {
 export function StudentDashboard({ student }: StudentDashboardProps) {
   const [activeSessions, setActiveSessions] = useState<any[]>([])
   const router = useRouter()
+
   useEffect(() => {
     const fetchSessions = async () => {
       try {
         const sessions = await supabaseApi.getSessions()
-        // Optionally, filter sessions for the student if needed
         setActiveSessions(sessions.filter((s: any) => s.status === "active" && s.test))
       } catch (error) {
         console.error("Error fetching sessions:", error)
@@ -75,18 +74,11 @@ export function StudentDashboard({ student }: StudentDashboardProps) {
         {/* Student Profile - Now uses actual student data */}
         <StudentProfile student={student} />
 
-        {/* Performance Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            <ScoreBreakdown />
-          </div>
-          <div>
-            <ScoreboardCharts />
-          </div>
+        {/* Performance Charts and Performance Trend Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <ScoreboardCharts />
+          <PerformanceTrend />
         </div>
-
-        {/* Performance Trend */}
-        <PerformanceTrend />
 
         {/* Bottom Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

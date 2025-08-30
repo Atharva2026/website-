@@ -19,13 +19,51 @@ export function AttendanceTable() {
     loadData()
   }, [user])
 
+  useEffect(() => {
+    const handleAttendanceUpdate = () => {
+      if (user) {
+        loadData()
+      }
+    }
+
+    // Listen for attendance updates
+    window.addEventListener("attendanceUpdated", handleAttendanceUpdate)
+    window.addEventListener("storage", handleAttendanceUpdate)
+
+    return () => {
+      window.removeEventListener("attendanceUpdated", handleAttendanceUpdate)
+      window.removeEventListener("storage", handleAttendanceUpdate)
+    }
+  }, [user])
+
   const loadData = async () => {
-    const sessionsData = await getSessions()
-    setSessions(sessionsData)
-    const attendanceData = await getAttendanceByStudentId(user!.id)
-    setAttendance(attendanceData)
-    const testScoresData = await getTestScoresByStudentId(user!.id)
-    setTestScores(testScoresData)
+    try {
+      const sessionsData = await getSessions()
+      setSessions(sessionsData)
+      
+      const attendanceData = await getAttendanceByStudentId(user!.id)
+      // Convert array to object with session_id as key
+      const attendanceObj = attendanceData.reduce((acc: any, record: any) => {
+        acc[record.session_id] = record.status
+        return acc
+      }, {})
+      setAttendance(attendanceObj)
+      
+      try {
+        const testScoresData = await getTestScoresByStudentId(user!.id)
+        // Convert array to object with session_id as key
+        const testScoresObj = testScoresData.reduce((acc: any, record: any) => {
+          acc[record.session_id] = record.score
+          return acc
+        }, {})
+        setTestScores(testScoresObj)
+      } catch (scoreError) {
+        console.error("Error loading test scores:", scoreError)
+        setTestScores({})
+      }
+    } catch (error) {
+      console.error("Error loading data:", error)
+    }
   }
 
   const getAttendanceStatus = (sessionId: string) => {
@@ -46,11 +84,11 @@ export function AttendanceTable() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "present":
-        return <Badge className="bg-green-600 text-white">Present</Badge>
+        return <Badge className="bg-green-600 text-white rounded-full px-3 py-1 text-xs font-semibold">Present</Badge>
       case "absent":
-        return <Badge className="bg-red-600 text-white">Absent</Badge>
+        return <Badge className="bg-red-600 text-white rounded-full px-3 py-1 text-xs font-semibold">Absent</Badge>
       default:
-        return <Badge variant="secondary">Not Attempted</Badge>
+        return <Badge variant="secondary" className="rounded-full px-3 py-1 text-xs font-semibold">Not Attempted</Badge>
     }
   }
 
@@ -67,35 +105,35 @@ export function AttendanceTable() {
   return (
     <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-lg">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+        <CardTitle className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
           <Calendar className="w-5 h-5" />
           Attendance Record
         </CardTitle>
-        <div className="flex gap-4 text-sm">
+        <div className="flex gap-4 text-sm mt-2">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-            <span>Present: {presentCount}</span>
+            <span className="font-medium">Present: {presentCount}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-red-600 rounded-full"></div>
-            <span>Absent: {absentCount}</span>
+            <span className="font-medium">Absent: {absentCount}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-slate-400 rounded-full"></div>
-            <span>Rate: {attendanceRate.toFixed(1)}%</span>
+            <span className="font-medium">Rate: {attendanceRate.toFixed(1)}%</span>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-lg border bg-white dark:bg-slate-800/70">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Session</TableHead>
-                <TableHead>Session Code</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Score</TableHead>
+              <TableRow className="bg-slate-50 dark:bg-slate-900/30">
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session Code</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Date</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Status</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Score</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -104,20 +142,20 @@ export function AttendanceTable() {
                 const score = getTestScore(session.id)
 
                 return (
-                  <TableRow key={session.id}>
+                  <TableRow key={session.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
                     <TableCell>
                       <div>
-                        <div className="font-medium">{session.name}</div>
-                        <div className="text-sm text-slate-500">{session.type}</div>
+                        <div className="font-medium text-base">{session.name}</div>
+                        <div className="text-xs text-slate-500">{session.type}</div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-mono text-slate-700 dark:text-slate-200">
-                        {session.code ? session.code : "-"}
+                      <div className="text-xs font-mono text-slate-700 dark:text-slate-200">
+                        {session.session_code ? session.session_code : "-"}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm">{new Date(session.date).toLocaleDateString()}</div>
+                      <div className="text-xs">{new Date(session.date).toLocaleDateString()}</div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -127,11 +165,11 @@ export function AttendanceTable() {
                     </TableCell>
                     <TableCell>
                       {score ? (
-                        <Badge variant="outline" className="bg-blue-50 text-blue-800">
+                        <Badge variant="outline" className="bg-blue-50 text-blue-800 rounded-full px-3 py-1 text-xs font-semibold">
                           {score}%
                         </Badge>
                       ) : (
-                        <span className="text-slate-400 text-sm">-</span>
+                        <span className="text-slate-400 text-xs">-</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -140,7 +178,6 @@ export function AttendanceTable() {
             </TableBody>
           </Table>
         </div>
-
         {sessions.length === 0 && (
           <div className="text-center py-8">
             <Clock className="w-12 h-12 text-slate-400 mx-auto mb-4" />
