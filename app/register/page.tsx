@@ -1,6 +1,6 @@
 "use client"
 
-import { StudentRegistrationForm } from "@/components/student-registration-form"
+import  StudentRegistrationForm  from "@/components/student-registration-form"
 import { QRPaymentSection } from "@/components/qr-payment-section"
 import { Card } from "@/components/ui/card"
 

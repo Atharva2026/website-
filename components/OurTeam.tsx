@@ -11,9 +11,9 @@ const OurTeam = () => {
       name: "Shailesh More",
       role: "HEAD",
       bio: "Visionary leader with 10+ years in tech innovation and strategic business development.",
-      image: "/images/team/shailesh.jpg",
+      image: "/images/SHAILESH.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/shailesh-more/",
         twitter: "#",
         email: "sarah@company.com"
       }
@@ -23,9 +23,9 @@ const OurTeam = () => {
       name: "Neeraj Kharde",
       role: "SCC",
       bio: "Full-stack architect passionate about scalable solutions and emerging technologies.",
-      image: "/images/team/neeraj.jpg",
+      image: "/images/NEERAJ.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/neerajkharde/",
         github: "#",
         email: "michael@company.com"
       }
@@ -35,9 +35,9 @@ const OurTeam = () => {
       name: "Pranav Joshi",
       role: "Team",
       bio: "Creative strategist specializing in user experience and brand identity design.",
-      image: "/images/team/prnav.jpg",
+      image: "/images/PRNAV.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/pranav-joshi-1180b328b/",
         twitter: "#",
         email: "emily@company.com"
       }
@@ -47,9 +47,9 @@ const OurTeam = () => {
       name: "Atharva Nimangare",
       role: "Team",
       bio: "Backend specialist with expertise in cloud architecture and performance optimization.",
-      image: "/images/team/atharvan.jpg",
+      image: "/images/ATHARVAN.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/atharv-nimangare-3399a72aa/",
         github: "#",
         email: "david@company.com"
       }
@@ -59,23 +59,23 @@ const OurTeam = () => {
       name: "Subodh Patil",
       role: "Team",
       bio: "Data-driven product strategist focused on user needs and market innovation.",
-      image: "/images/team/subodh.jpg",
+      image: "/images/SUBODH.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/subodh-patil-96a15a296/",
         twitter: "#",
         email: "lisa@company.com"
       }
     },
     {
       id: 6,
-      name: "Ameya Surve",
-      role: "Marketing Head",
+      name: "Atharva shah",
+      role: "Technical Head",
       bio: "Growth hacker with a passion for digital marketing and brand storytelling.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=face",
+      image: "/images/ATHARVA.jpg",
       social: {
-        linkedin: "#",
+        linkedin: "https://www.linkedin.com/in/atharva-shah-915a86324/",
         twitter: "#",
-        email: "james@company.com"
+        email: "shahatharva20@gmail.com"
       }
     }
   ];

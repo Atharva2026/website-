@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,13 +13,13 @@ import { Calendar } from "@/components/ui/calendar"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
 import { useToast } from "@/hooks/use-toast"
-import { useRouter } from "next/navigation"
-import { createOrUpdateStudent, getStudents } from "@/lib/supabaseApi"
+import { getStudents } from "@/lib/supabaseApi"
 
 const branches = ["CE", "ENTC", "IT", "ECE", "AIDS"]
 const divisions = Array.from({ length: 13 }, (_, i) => (i + 1).toString())
+const REGISTRATION_FEE = 1 // INR
 
-export function StudentRegistrationForm() {
+export default function StudentRegistrationForm() {
   const [formData, setFormData] = useState({
     firstName: "",
     middleName: "",
@@ -35,99 +34,84 @@ export function StudentRegistrationForm() {
     sgpaSem2: "",
     gender: "",
     currentAddress: "",
-    permanentAddress:"",
-    mobileNumber:""
+    permanentAddress: "",
+    mobileNumber: "",
   })
 
   const [errors, setErrors] = useState({
     email: "",
-    mobileNumber: ""
+    mobileNumber: "",
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
-  const router = useRouter()
 
-  // Email validation function
-  const validateEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    return emailRegex.test(email)
-  }
+  // Email validation
+  const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
-  // Mobile number validation function
-  const validateMobileNumber = (mobile: string): boolean => {
-    const mobileRegex = /^[0-9]{10}$/
-    return mobileRegex.test(mobile)
-  }
+  // Mobile number validation
+  const validateMobileNumber = (mobile: string) => /^[0-9]{10}$/.test(mobile)
 
-  // Handle email change with validation
+  // Handle email change
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const email = e.target.value
     setFormData({ ...formData, email })
-    
-    if (email && !validateEmail(email)) {
-      setErrors({ ...errors, email: "Please enter a valid email address" })
-    } else {
-      setErrors({ ...errors, email: "" })
+    setErrors({ ...errors, email: email && !validateEmail(email) ? "Please enter a valid email address" : "" })
+  }
+
+  // Handle mobile number change
+  const handleMobileNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const mobile = e.target.value.replace(/\D/g, "")
+    if (mobile.length <= 10) {
+      setFormData({ ...formData, mobileNumber: mobile })
+      setErrors({
+        ...errors,
+        mobileNumber: mobile.length > 0 && mobile.length < 10 ? "Mobile number must be exactly 10 digits" : "",
+      })
     }
   }
 
-  // Handle mobile number change with validation
-  const handleMobileNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const mobile = e.target.value.replace(/\D/g, '') // Remove non-digits
-    
-    // Limit to 10 digits
-    if (mobile.length <= 10) {
-      setFormData({ ...formData, mobileNumber: mobile })
-      
-      if (mobile.length > 0 && mobile.length < 10) {
-        setErrors({ ...errors, mobileNumber: "Mobile number must be exactly 10 digits" })
-      } else if (mobile.length === 10) {
-        setErrors({ ...errors, mobileNumber: "" })
-      } else {
-        setErrors({ ...errors, mobileNumber: "" })
-      }
-    }
+  // Load Razorpay SDK dynamically
+  const loadRazorpayScript = () => {
+    return new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script")
+      script.src = "https://checkout.razorpay.com/v1/checkout.js"
+      script.onload = () => resolve()
+      script.onerror = () => reject(new Error("Failed to load Razorpay SDK"))
+      document.body.appendChild(script)
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validate email
+    // Validate email & mobile
     if (!validateEmail(formData.email)) {
       toast({ title: "Error", description: "Please enter a valid email address", variant: "destructive" })
       return
     }
-
-    // Validate mobile number
     if (!validateMobileNumber(formData.mobileNumber)) {
       toast({ title: "Error", description: "Mobile number must be exactly 10 digits", variant: "destructive" })
       return
     }
 
-    // Basic validation
-    if (
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.email ||
-      !formData.rollNumber ||
-      !formData.prnNumber ||
-      !formData.dateOfBirth ||
-      !formData.branch ||
-      !formData.division ||
-      !formData.gender ||
-      !formData.currentAddress ||
-      !formData.permanentAddress ||
-      !formData.mobileNumber
-    ) {
-      toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" })
-      return
+    // Check required fields
+    const requiredFields = [
+      "firstName", "lastName", "email", "rollNumber", "prnNumber", "dateOfBirth",
+      "branch", "division", "gender", "currentAddress", "permanentAddress", "mobileNumber",
+    ] as const
+
+    for (const field of requiredFields) {
+      if (!formData[field]) {
+        toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" })
+        return
+      }
     }
 
     setIsSubmitting(true)
 
     try {
-      // Check for duplicates in Supabase
+      // Check for duplicates
       const existingStudents = await getStudents()
       if (existingStudents.some((s: any) => s.email === formData.email)) {
         toast({ title: "Error", description: "Email already registered", variant: "destructive" })
@@ -140,59 +124,74 @@ export function StudentRegistrationForm() {
         return
       }
 
-      // Create student in Supabase
-      const newStudent = {
-        first_name: formData.firstName,
-        middle_name: formData.middleName,
-        last_name: formData.lastName,
+      // Prepare student notes
+      const studentNotes = {
+        firstName: formData.firstName,
+        middleName: formData.middleName,
+        lastName: formData.lastName,
         email: formData.email,
-        roll_number: formData.rollNumber,
-        prn_number: formData.prnNumber,
-        date_of_birth: format(formData.dateOfBirth!, "yyyy-MM-dd"),
+        rollNumber: formData.rollNumber,
+        prnNumber: formData.prnNumber,
+        dateOfBirth: formData.dateOfBirth ? format(formData.dateOfBirth, "yyyy-MM-dd") : "",
         branch: formData.branch,
         division: formData.division,
+        sgpaSem1: formData.sgpaSem1 || "",
+        sgpaSem2: formData.sgpaSem2 || "",
         gender: formData.gender,
-        current_address: formData.currentAddress,
-        permanent_address: formData.permanentAddress,
-        sgpa_sem1: formData.sgpaSem1 || null,
-        sgpa_sem2: formData.sgpaSem2 || null,
-        is_paid: false,
-        mentor: ["Kaushik", "Meghraj", "Shailesh", "Darshan"][Math.floor(Math.random() * 4)],
-        mobile_number : formData.mobileNumber
+        currentAddress: formData.currentAddress,
+        permanentAddress: formData.permanentAddress,
+        mobileNumber: formData.mobileNumber,
       }
-      await createOrUpdateStudent(newStudent)
 
-      toast({ title: "Success!", description: "Registration completed successfully" })
-
-      // Reset form
-      setFormData({
-        firstName: "",
-        middleName: "",
-        lastName: "",
-        email: "",
-        rollNumber: "",
-        prnNumber: "",
-        dateOfBirth: undefined,
-        branch: "",
-        division: "",
-        gender: "",
-        currentAddress: "",
-        permanentAddress: "",
-        sgpaSem1: "",
-        sgpaSem2: "",
-        mobileNumber:""
+      // Create Razorpay order via API
+      const res = await fetch("/api/payment/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: REGISTRATION_FEE,
+          currency: "INR",
+          student: studentNotes,
+        }),
       })
+      const data = await res.json()
+      if (!data?.orderId) throw new Error(data?.error || "Failed to create Razorpay order")
 
-      // Reset errors
-      setErrors({
-        email: "",
-        mobileNumber: ""
+      // Load Razorpay script
+      await loadRazorpayScript()
+
+      // Razorpay Checkout options
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
+        amount: REGISTRATION_FEE * 100,
+        currency: "INR",
+        name: "Student Registration",
+        description: "Registration Fee",
+        order_id: data.orderId,
+        handler: function () {
+          toast({
+            title: "Payment received",
+            description: "Payment succeeded. Registration will be completed after verification.",
+          })
+        },
+        prefill: {
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          contact: formData.mobileNumber,
+        },
+        notes: { prnNumber: formData.prnNumber, email: formData.email }, // Add email to notes
+        theme: { color: "#3399cc" },
+      }
+
+      // Open Razorpay checkout
+      const rzp = new (window as any).Razorpay(options)
+      rzp.on("payment.failed", function (response: any) {
+        console.error("Payment failed:", response)
+        toast({ title: "Payment failed", description: response.error?.description || "Payment failed.", variant: "destructive" })
       })
-
-      setTimeout(() => router.push("/login"), 2000)
+      rzp.open()
     } catch (error) {
-      console.error('Registration error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Registration failed';
+      console.error("Registration error:", error)
+      const errorMessage = error instanceof Error ? error.message : "Registration failed"
       toast({ title: "Error", description: errorMessage, variant: "destructive" })
     } finally {
       setIsSubmitting(false)
@@ -311,8 +310,6 @@ export function StudentRegistrationForm() {
         </div>
       </div>
 
-      
-
       {/* Branch & Division */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -347,7 +344,6 @@ export function StudentRegistrationForm() {
         </div>
       </div>
 
-      
       {/* SGPA Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -441,7 +437,7 @@ export function StudentRegistrationForm() {
       </div>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Registering..." : "Register"}
+        {isSubmitting ? "Processing Payment..." : "Pay & Register"}
       </Button>
     </form>
   )
