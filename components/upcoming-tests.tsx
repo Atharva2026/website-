@@ -226,7 +226,7 @@ export function UpcomingTests() {
                 {(() => {
                   const scoreEntry = studentScores.find((s) => s.test_id === test.id)
                   const allowResubmit = test.allow_resubmit
-                  if (!scoreEntry || allowResubmit) {
+                  if (!scoreEntry) {
                     return (
                       <Button
                         size="sm"
@@ -242,7 +242,7 @@ export function UpcomingTests() {
                   } else {
                     return (
                       <Button size="sm" className="flex-1" disabled>
-                        <ExternalLink className="w-3 h-3 mr-1" /> Test Submitted
+                        <CheckCircle className="w-3 h-3 mr-1" /> Test Submitted
                       </Button>
                     )
                   }

@@ -130,7 +130,6 @@ export function AttendanceTable() {
             <TableHeader>
               <TableRow className="bg-slate-50 dark:bg-slate-900/30">
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session Code</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Date</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Status</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Score</TableHead>
@@ -147,11 +146,6 @@ export function AttendanceTable() {
                       <div>
                         <div className="font-medium text-base">{session.name}</div>
                         <div className="text-xs text-slate-500">{session.type}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-xs font-mono text-slate-700 dark:text-slate-200">
-                        {session.session_code ? session.session_code : "-"}
                       </div>
                     </TableCell>
                     <TableCell>

@@ -130,11 +130,11 @@ export function StudentProfile({ student }: StudentProfileProps) {
               {student.rollNumber}
             </Badge>
             <Badge
-              variant={student.isPaid ? "default" : "destructive"}
-              className={student.isPaid ? "bg-green-600" : ""}
+              variant={"default"}
+              className={"bg-green-600"}
             >
               <CreditCard className="w-3 h-3 mr-1" />
-              {student.isPaid ? "Payment Complete" : "Payment Pending"}
+              {"Payment Complete"}
             </Badge>
           </div>
 
