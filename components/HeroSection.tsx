@@ -27,7 +27,9 @@ const HeroSection = () => {
       {/* WATCH THE DEMO */}
       <div className="bg-gray-900 py-4 rounded-xl">
         <div className="text-center">
-          <button className="text-orange-400 hover:text-orange-300 font-semibold text-lg transition-colors">
+          <button className="text-orange-400 hover:text-orange-300 font-semibold text-lg transition-colors"
+            onClick = {() => window.open("/How_To_Register.pdf", "_blank")}
+          >
             How to register ?
           </button>
         </div>
