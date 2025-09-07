@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useRouter } from "next/navigation";
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +14,8 @@ import { Calendar } from "@/components/ui/calendar"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
 import { useToast } from "@/hooks/use-toast"
-import { getStudents, createOrUpdateStudent } from "@/lib/supabaseApi"
+import { useRouter } from "next/navigation"
+import { createOrUpdateStudent, getStudents } from "@/lib/supabaseApi"
 
 const branches = ["CE", "ENTC", "IT", "ECE", "AIDS"]
 const divisions = Array.from({ length: 13 }, (_, i) => (i + 1).toString())
@@ -35,30 +36,41 @@ export default function StudentRegistrationForm() {
     sgpaSem2: "",
     gender: "",
     currentAddress: "",
-    permanentAddress: "",
-    mobileNumber: "",
+    permanentAddress:"",
+    mobileNumber:""
   })
 
   const [errors, setErrors] = useState({
     email: "",
-    mobileNumber: "",
+    mobileNumber: ""
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
-  const router = useRouter();
+  const router = useRouter()
 
-  // Email validation
-  const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  // Email validation function
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
 
-  // Mobile number validation
-  const validateMobileNumber = (mobile: string) => /^[0-9]{10}$/.test(mobile)
+  // Mobile number validation function
+  const validateMobileNumber = (mobile: string): boolean => {
+    const mobileRegex = /^[0-9]{10}$/
+    return mobileRegex.test(mobile)
+  }
 
-  // Handle email change
+  // Handle email change with validation
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const email = e.target.value
     setFormData({ ...formData, email })
-    setErrors({ ...errors, email: email && !validateEmail(email) ? "Please enter a valid email address" : "" })
+    
+    if (email && !validateEmail(email)) {
+      setErrors({ ...errors, email: "Please enter a valid email address" })
+    } else {
+      setErrors({ ...errors, email: "" })
+    }
   }
 
   // Handle mobile number change
@@ -113,20 +125,7 @@ export default function StudentRegistrationForm() {
     setIsSubmitting(true)
 
     try {
-      // Check for duplicates
-      const existingStudents = await getStudents()
-      if (existingStudents.some((s: any) => s.email === formData.email)) {
-        toast({ title: "Error", description: "Email already registered", variant: "destructive" })
-        setIsSubmitting(false)
-        return
-      }
-      if (existingStudents.some((s: any) => s.prn_number === formData.prnNumber)) {
-        toast({ title: "Error", description: "PRN already registered", variant: "destructive" })
-        setIsSubmitting(false)
-        return
-      }
-
-      // Prepare student notes
+      // Prepare student notes for Razorpay (no pre-payment Supabase insert)
       const studentNotes = {
         firstName: formData.firstName,
         middleName: formData.middleName,
@@ -152,7 +151,7 @@ export default function StudentRegistrationForm() {
         body: JSON.stringify({
           amount: REGISTRATION_FEE,
           currency: "INR",
-          student: studentNotes,
+          student: studentNotes, // Pass student data for notes
         }),
       })
       const data = await res.json()
@@ -170,30 +169,31 @@ export default function StudentRegistrationForm() {
         description: "Registration Fee",
         order_id: data.orderId,
         handler: async function (response: any) {
-          try {
-            const finalStudentData = {
-              ...studentNotes,
-              isPaid: true,
-              paymentId: response.razorpay_payment_id,
-              orderId: response.razorpay_order_id,
-              signature: response.razorpay_signature,
-              registrationDate: new Date().toISOString(),
-            };
-            console.log("Attempting to create or update student with data:", finalStudentData);
-            const result = await createOrUpdateStudent(finalStudentData);
-            console.log("Student creation/update result:", result);
+          // Client-side payment success, now confirm registration on backend
+          const confirmRes = await fetch("/api/payment/confirm-registration", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature,
+              studentData: studentNotes, // Send full student data
+            }),
+          })
+          const confirmData = await confirmRes.json()
+
+          if (confirmData.status === "success" || confirmData.status === "payment_status_updated") {
             toast({
-              title: "Registration Successful",
-              description: "You have been successfully registered! Redirecting to dashboard.",
-            });
-            router.push("/dashboard");
-          } catch (dbError) {
-            console.error("Database saving error after payment:", dbError);
+              title: "Payment successful",
+              description: "You have been registered successfully! Redirecting to login...",
+            })
+            setTimeout(() => router.push("/login"), 2000);
+          } else {
             toast({
               title: "Registration Error",
-              description: "Payment succeeded, but registration failed. Please contact support.",
-              variant: "destructive",
-            });
+              description: confirmData.error || "Payment successful, but registration failed. Please contact support.",
+              variant: "destructive"
+            })
           }
         },
         prefill: {
@@ -201,7 +201,7 @@ export default function StudentRegistrationForm() {
           email: formData.email,
           contact: formData.mobileNumber,
         },
-        notes: { prnNumber: formData.prnNumber, email: formData.email }, // Add email to notes
+        notes: { prnNumber: formData.prnNumber, email: formData.email },
         theme: { color: "#3399cc" },
       }
 
@@ -209,7 +209,12 @@ export default function StudentRegistrationForm() {
       const rzp = new (window as any).Razorpay(options)
       rzp.on("payment.failed", function (response: any) {
         console.error("Payment failed:", response)
-        toast({ title: "Payment failed", description: response.error?.description || "Payment failed.", variant: "destructive" })
+        toast({
+          title: "Payment failed",
+          description: response.error?.description || "Payment failed. Please try again.",
+          variant: "destructive"
+        })
+        // User remains on the registration page
       })
       rzp.open()
     } catch (error) {
@@ -325,6 +330,9 @@ export default function StudentRegistrationForm() {
                   onSelect={(date) => setFormData({ ...formData, dateOfBirth: date })}
                   disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
                   initialFocus
+                  captionLayout="dropdown"
+                  fromYear={1900}
+                  toYear={new Date().getFullYear()}
                 />
               </PopoverContent>
             </Popover>

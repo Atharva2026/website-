@@ -15,7 +15,7 @@ import Link from "next/link"
 import { setAttendance as setAttendanceApi } from "@/lib/supabaseApi"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { StudentLoginForm } from "@/components/student-login-form"
-import { StudentRegistrationForm } from "@/components/student-registration-form"
+import  StudentRegistrationForm  from "@/components/student-registration-form"
 import { useAuth } from "@/contexts/auth-context"
 import { getSessions, getAttendanceByStudentId } from "@/lib/supabaseApi"
 
@@ -87,13 +87,13 @@ export default function AttendancePage() {
       return
     }
     // Check if session code is set for this session
-    if (!sessionObj.session_code) {
+    if (!sessionObj.sessionCode) {
       console.error('Session code not set for session:', sessionObj);
       toast({ title: "Error", description: "Session code not set for this session. Please contact admin.", variant: "destructive" })
       return
     }
     // Compare codes (case-insensitive, trimmed)
-    if (sessionObj.session_code.trim().toLowerCase() !== sessionCode.trim().toLowerCase()) {
+    if (sessionObj.sessionCode.trim().toLowerCase() !== sessionCode.trim().toLowerCase()) {
       toast({ title: "Incorrect Session Code", description: "The session code you entered is incorrect.", variant: "destructive" })
       return
     }

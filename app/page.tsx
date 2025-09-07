@@ -13,7 +13,7 @@ import OurTeam from "@/components/OurTeam"
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#f0f4ff]">
+    <div className="min-h-screen bg-background dark:bg-gray-950">
       {/* 🔵 Marquee Strip */}
       <div className="bg-green-600 py-2 overflow-hidden whitespace-nowrap">
         <p className="text-white font-semibold animate-marquee inline-block">
@@ -45,17 +45,17 @@ export default function HomePage() {
             </div>
           </div>
           {/* 🖼️ Slideshow of Past Activities */}
-          <div className="relative py-20 bg-gradient-to-b from-white via-slate-50 to-white border-t border-b border-slate-200 shadow-inner">
+          <div className="relative py-20 bg-gradient-to-b from-white via-slate-50 to-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 border-t border-b border-slate-200 dark:border-slate-700 shadow-inner">
             <div className="max-w-4xl mx-auto text-center px-4">
-              <h2 className="text-4xl font-serif font-bold text-slate-800 mb-3 tracking-tight">
+              <h2 className="text-4xl font-serif font-bold text-slate-800 dark:text-white mb-3 tracking-tight">
                 Our Past Activities
               </h2>
-              <p className="text-slate-600 text-lg mb-10 italic">
+              <p className="text-slate-600 dark:text-slate-300 text-lg mb-10 italic">
                 Glimpses of memorable events conducted by our club
               </p>
 
               {/* Slideshow component */}
-              <div className="rounded-xl shadow-lg overflow-hidden border border-slate-300 bg-white">
+              <div className="rounded-xl shadow-lg overflow-hidden border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
                 <ActivitySlideshow />
               </div>
             </div>

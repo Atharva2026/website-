@@ -23,7 +23,9 @@ function Calendar({
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
         caption: "flex justify-center pt-1 relative items-center",
-        caption_label: "text-sm font-medium",
+        caption_label: "hidden", // Hide the default caption label
+        caption_dropdowns: "flex gap-2", // Added flex and gap for dropdowns
+        vhidden: "hidden", // Hide the visually hidden month/year
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
@@ -56,6 +58,11 @@ function Calendar({
       components={{
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
+        Dropdown: ({ ...props }) => (
+          <select {...props} className={cn("rdp-dropdown", "h-8 text-sm bg-background border rounded-md px-2 py-1")}>
+            {props.children}
+          </select>
+        ),
       }}
       {...props}
     />
