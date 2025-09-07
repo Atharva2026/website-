@@ -166,7 +166,7 @@ export default function StudentRegistrationForm() {
         amount: REGISTRATION_FEE * 100,
         currency: "INR",
         name: "Student Registration",
-        description: "Registration Fee",
+        description: "Course Material Fee",
         order_id: data.orderId,
         handler: async function (response: any) {
           // Client-side payment success, now confirm registration on backend
