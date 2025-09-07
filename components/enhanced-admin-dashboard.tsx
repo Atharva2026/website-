@@ -30,7 +30,7 @@ import Link from "next/link"
 import { SessionCodeGenerator } from "@/components/session-code-generator"
 // Import the new SessionManagement component at the top
 import { SessionManagement } from "@/components/session-management"
-import { getSessions, getStudents, createOrUpdateSession, deleteSession, setAttendance, createTest, getTestBySessionId, deleteTest, getQuestionsByTestId, createQuestion, deleteQuestion } from "@/lib/supabaseApi"
+import { getSessions, getStudents, createOrUpdateSession, deleteSession, setAttendance, createTest, getTestBySessionId, deleteTest, getQuestionsByTestId, createQuestion, deleteQuestion, getAttendanceData } from "@/lib/supabaseApi"
 
 interface Student {
   id: string
@@ -233,6 +233,7 @@ export function EnhancedAdminDashboard() {
   const [showTestEditor, setShowTestEditor] = useState(false)
   const [editingTest, setEditingTest] = useState<Test | null>(null)
   const [sessionTest, setSessionTest] = useState<Test | null>(null)
+  const studentDetailsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!isAdminAuthenticated) {
@@ -254,7 +255,21 @@ export function EnhancedAdminDashboard() {
   const loadStudents = async () => {
     try {
       const studentsData = await getStudents()
-      setStudents((studentsData || []).map(mapStudentFromSupabase))
+      const attendanceData = await getAttendanceData() // Fetch all attendance data
+
+      const studentsWithAttendance = (studentsData || []).map((student: any) => {
+        const studentAttendance: { [key: string]: "present" | "absent" | "not-attempted" } = {}
+        attendanceData
+          .filter((att: any) => att.student_id === student.id)
+          .forEach((att: any) => {
+            studentAttendance[att.session_id] = att.status
+          })
+        return {
+          ...mapStudentFromSupabase(student),
+          attendance: studentAttendance,
+        }
+      })
+      setStudents(studentsWithAttendance)
     } catch (error) {
       toast({ title: "Error", description: "Failed to load students from Supabase.", variant: "destructive" })
       setStudents([])
@@ -293,7 +308,7 @@ export function EnhancedAdminDashboard() {
     // Session filter
     if (activeSession) {
       filtered = filtered.filter(
-        (student) => student.attendance && student.attendance[activeSession] !== "not-attempted",
+        (student) => student.attendance && student.attendance[activeSession] === "present",
       )
     }
 
@@ -375,11 +390,12 @@ export function EnhancedAdminDashboard() {
 
   const getSessionStats = (sessionId: string) => {
     const sessionData = students.map((s) => s.attendance?.[sessionId] || "not-attempted")
+    const attendedStudents = sessionData.filter(status => status !== "not-attempted");
     return {
       present: sessionData.filter((status) => status === "present").length,
       absent: sessionData.filter((status) => status === "absent").length,
       notAttempted: sessionData.filter((status) => status === "not-attempted").length,
-      total: students.length,
+      total: attendedStudents.length,
     }
   }
 
@@ -939,6 +955,7 @@ export function EnhancedAdminDashboard() {
                 {(activeSession || selectedMentor || genderFilter !== "both" || searchTerm) && (
                   <Badge variant="secondary" className="ml-2">
                     Filtered
+                    {activeSession && ` (Present in ${sessions.find(s => s.id === activeSession)?.name})`}
                   </Badge>
                 )}
               </CardTitle>
@@ -957,7 +974,6 @@ export function EnhancedAdminDashboard() {
                     <TableHead>Name</TableHead>
                     <TableHead>Details</TableHead>
                     <TableHead>Mentor</TableHead>
-                    <TableHead className="text-center">Attendance (DYS1-DYS9)</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -974,7 +990,12 @@ export function EnhancedAdminDashboard() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" variant="outline" onClick={() => setSelectedStudent(student)}>
+                        <Button size="sm" variant="outline" onClick={() => {
+                          setSelectedStudent(student)
+                          setTimeout(() => {
+                            studentDetailsRef.current?.scrollIntoView({ behavior: "smooth" })
+                          }, 100)
+                        }}>
                           <Eye className="w-4 h-4 mr-1" />
                           View
                         </Button>
@@ -983,54 +1004,6 @@ export function EnhancedAdminDashboard() {
                         <Badge variant="outline" className="text-xs">
                           {student.mentor}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-1 flex-wrap">
-                          {sessions.map((session) => {
-                            const status = student.attendance?.[session.id] || "not-attempted"
-                            return (
-                              <div key={session.id} className="flex flex-col items-center">
-                                <div className="text-xs text-slate-500 mb-1">{session.name.replace("DYS", "")}</div>
-                                <RadioGroup
-                                  value={status}
-                                  onValueChange={(value) => updateAttendance(student.id, session.id, value as any)}
-                                  className="flex gap-1"
-                                >
-                                  <div className="flex items-center">
-                                    <RadioGroupItem
-                                      value="present"
-                                      id={`${student.id}-${session.id}-present`}
-                                      className="w-3 h-3 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
-                                    />
-                                    <Label htmlFor={`${student.id}-${session.id}-present`} className="sr-only">
-                                      Present
-                                    </Label>
-                                  </div>
-                                  <div className="flex items-center">
-                                    <RadioGroupItem
-                                      value="absent"
-                                      id={`${student.id}-${session.id}-absent`}
-                                      className="w-3 h-3 data-[state=checked]:bg-red-500 data-[state=checked]:border-red-500"
-                                    />
-                                    <Label htmlFor={`${student.id}-${session.id}-absent`} className="sr-only">
-                                      Absent
-                                    </Label>
-                                  </div>
-                                  <div className="flex items-center">
-                                    <RadioGroupItem
-                                      value="not-attempted"
-                                      id={`${student.id}-${session.id}-not-attempted`}
-                                      className="w-3 h-3 data-[state=checked]:bg-gray-400 data-[state=checked]:border-gray-400"
-                                    />
-                                    <Label htmlFor={`${student.id}-${session.id}-not-attempted`} className="sr-only">
-                                      Not Attempted
-                                    </Label>
-                                  </div>
-                                </RadioGroup>
-                              </div>
-                            )
-                          })}
-                        </div>
                       </TableCell>
                       <TableCell>
                         <AlertDialog>
@@ -1073,7 +1046,7 @@ export function EnhancedAdminDashboard() {
 
         {/* Enhanced Student Detail Modal */}
         {selectedStudent && (
-          <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl">
+          <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl" ref={studentDetailsRef}>
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-2xl font-bold text-slate-800 dark:text-white">Student Details</CardTitle>

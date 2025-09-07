@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { useRouter } from "next/navigation";
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
 import { useToast } from "@/hooks/use-toast"
-import { getStudents } from "@/lib/supabaseApi"
+import { getStudents, createOrUpdateStudent } from "@/lib/supabaseApi"
 
 const branches = ["CE", "ENTC", "IT", "ECE", "AIDS"]
 const divisions = Array.from({ length: 13 }, (_, i) => (i + 1).toString())
@@ -45,6 +46,7 @@ export default function StudentRegistrationForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
+  const router = useRouter();
 
   // Email validation
   const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -167,11 +169,32 @@ export default function StudentRegistrationForm() {
         name: "Student Registration",
         description: "Registration Fee",
         order_id: data.orderId,
-        handler: function () {
-          toast({
-            title: "Payment received",
-            description: "Payment succeeded. Registration will be completed after verification.",
-          })
+        handler: async function (response: any) {
+          try {
+            const finalStudentData = {
+              ...studentNotes,
+              isPaid: true,
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+              signature: response.razorpay_signature,
+              registrationDate: new Date().toISOString(),
+            };
+            console.log("Attempting to create or update student with data:", finalStudentData);
+            const result = await createOrUpdateStudent(finalStudentData);
+            console.log("Student creation/update result:", result);
+            toast({
+              title: "Registration Successful",
+              description: "You have been successfully registered! Redirecting to dashboard.",
+            });
+            router.push("/dashboard");
+          } catch (dbError) {
+            console.error("Database saving error after payment:", dbError);
+            toast({
+              title: "Registration Error",
+              description: "Payment succeeded, but registration failed. Please contact support.",
+              variant: "destructive",
+            });
+          }
         },
         prefill: {
           name: `${formData.firstName} ${formData.lastName}`,

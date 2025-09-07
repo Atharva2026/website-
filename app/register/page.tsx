@@ -1,7 +1,6 @@
 "use client"
 
 import  StudentRegistrationForm  from "@/components/student-registration-form"
-import { QRPaymentSection } from "@/components/qr-payment-section"
 import { Card } from "@/components/ui/card"
 
 export default function RegisterPage() {
@@ -15,17 +14,12 @@ export default function RegisterPage() {
           <p className="text-slate-600 dark:text-slate-400">Complete your registration to access the student portal</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
           {/* Registration Form */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-1">
             <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl p-6">
               <StudentRegistrationForm />
             </Card>
-          </div>
-
-          {/* QR Payment Section */}
-          <div className="lg:col-span-1">
-            <QRPaymentSection />
           </div>
         </div>
       </div>

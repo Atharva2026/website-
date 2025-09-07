@@ -10,7 +10,7 @@ const OurTeam = () => {
       id: 1,
       name: "Shailesh More",
       role: "HEAD",
-      bio: "Visionary leader with 10+ years in tech innovation and strategic business development.",
+      bio: "Visionary leader who inspires teams, fosters collaboration, and drives innovation to transform ideas into real-world impact.",
       image: "/images/SHAILESH.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/shailesh-more/",
@@ -46,7 +46,7 @@ const OurTeam = () => {
       id: 4,
       name: "Atharva Nimangare",
       role: "Team",
-      bio: "Backend specialist with expertise in cloud architecture and performance optimization.",
+      bio: "Optimizing performance and aligning technology with organizational goals to support strategic decision-making.",
       image: "/images/ATHARVAN.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/atharv-nimangare-3399a72aa/",
@@ -58,7 +58,7 @@ const OurTeam = () => {
       id: 5,
       name: "Subodh Patil",
       role: "Team",
-      bio: "Data-driven product strategist focused on user needs and market innovation.",
+      bio: "Data-driven product strategist focused on user needs and market innovation..",
       image: "/images/SUBODH.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/subodh-patil-96a15a296/",
@@ -70,7 +70,7 @@ const OurTeam = () => {
       id: 6,
       name: "Atharva shah",
       role: "Technical Head",
-      bio: "Growth hacker with a passion for digital marketing and brand storytelling.",
+      bio: "Focused on innovation, problem-solving, and building impactful solutions.",
       image: "/images/ATHARVA.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/atharva-shah-915a86324/",
@@ -154,7 +154,7 @@ const OurTeam = () => {
                         <Linkedin size={18} className="text-white" />
                       </a>
                     )}
-                    {member.social.twitter && (
+                    {/* {member.social.twitter && (
                       <a
                         href={member.social.twitter}
                         className="p-2 bg-white/10 rounded-full hover:bg-sky-500 transition-all duration-300 hover:scale-110 hover:rotate-12"
@@ -169,7 +169,7 @@ const OurTeam = () => {
                       >
                         <Github size={18} className="text-white" />
                       </a>
-                    )}
+                    )} */}
                     {member.social.email && (
                       <a
                         href={`mailto:${member.social.email}`}
