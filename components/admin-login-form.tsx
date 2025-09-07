@@ -68,7 +68,7 @@ export function AdminLoginForm() {
         </div>
       )}
 
-      <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+      {/* <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
         <p className="text-sm text-blue-800 dark:text-blue-200">
           <strong>Demo Credentials:</strong>
           <br />
@@ -76,7 +76,7 @@ export function AdminLoginForm() {
           <br />
           Password: admin123
         </p>
-      </div>
+      </div> */}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>

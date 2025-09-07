@@ -448,7 +448,7 @@ export default function StudentRegistrationForm() {
       </div>
 
       <div>
-        <Label htmlFor="permanentAddress">permanent Address *</Label>
+        <Label htmlFor="permanentAddress">Permanent Address *</Label>
         <Textarea
           id="permanentAddress"
           value={formData.permanentAddress}
