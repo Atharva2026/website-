@@ -46,63 +46,63 @@ export function StudentProfile({ student }: StudentProfileProps) {
     }
   }
 
-  const handleUpload = async () => {
-    if (!selectedFile || !student) return
+  // const handleUpload = async () => {
+  //   if (!selectedFile || !student) return
 
-    setUploading(true)
-    try {
-      if (!selectedFile || !student || !student.id) {
-        toast({
-          title: "Error!",
-          description: "No file selected or student data missing.",
-          variant: "destructive",
-        })
-        return
-      }
+  //   setUploading(true)
+  //   try {
+  //     if (!selectedFile || !student || !student.id) {
+  //       toast({
+  //         title: "Error!",
+  //         description: "No file selected or student data missing.",
+  //         variant: "destructive",
+  //       })
+  //       return
+  //     }
 
-      setUploading(true)
-      const fileExt = selectedFile.name.split(".").pop()
-      const filePath = `${student.id}-${Math.random()}.${fileExt}`
+  //     setUploading(true)
+  //     const fileExt = selectedFile.name.split(".").pop()
+  //     const filePath = `${student.id}-${Math.random()}.${fileExt}`
 
-      console.log("Attempting to upload file:", selectedFile.name, "with path:", filePath);
-      console.log("File details:", {
-        name: selectedFile.name,
-        type: selectedFile.type,
-        size: selectedFile.size,
-      });
+  //     console.log("Attempting to upload file:", selectedFile.name, "with path:", filePath);
+  //     console.log("File details:", {
+  //       name: selectedFile.name,
+  //       type: selectedFile.type,
+  //       size: selectedFile.size,
+  //     });
 
-      const publicUrl = await supabaseApi.uploadProfilePicture(
-        selectedFile,
-        filePath
-      )
+  //     const publicUrl = await supabaseApi.uploadProfilePicture(
+  //       selectedFile,
+  //       filePath
+  //     )
 
-      if (publicUrl) {
-        // Update student's profile photo URL in the database
-        await supabaseApi.createOrUpdateStudent({
-          ...student,
-          profilePhoto: publicUrl,
-        })
+  //     if (publicUrl) {
+  //       // Update student's profile photo URL in the database
+  //       await supabaseApi.createOrUpdateStudent({
+  //         ...student,
+  //         profilePhoto: publicUrl,
+  //       })
 
-        toast({
-          title: "Success!",
-          description: "Profile picture updated successfully.",
-        })
-        // Optionally, trigger a re-fetch of student data in the parent component
-      } else {
-        throw new Error("Failed to get public URL.")
-      }
-    } catch (error: any) {
-      console.error("Error uploading profile picture:", error)
-      toast({
-        title: "Error!",
-        description: `Failed to update profile picture: ${error.message}`,
-        variant: "destructive",
-      })
-    } finally {
-      setUploading(false)
-      setSelectedFile(null) // Clear selected file after upload attempt
-    }
-  }
+  //       toast({
+  //         title: "Success!",
+  //         description: "Profile picture updated successfully.",
+  //       })
+  //       // Optionally, trigger a re-fetch of student data in the parent component
+  //     } else {
+  //       throw new Error("Failed to get public URL.")
+  //     }
+  //   } catch (error: any) {
+  //     console.error("Error uploading profile picture:", error)
+  //     toast({
+  //       title: "Error!",
+  //       description: `Failed to update profile picture: ${error.message}`,
+  //       variant: "destructive",
+  //     })
+  //   } finally {
+  //     setUploading(false)
+  //     setSelectedFile(null) // Clear selected file after upload attempt
+  //   }
+  // }
 
   return (
     <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border-white/20 shadow-xl">
@@ -117,29 +117,12 @@ export function StudentProfile({ student }: StudentProfileProps) {
           {/* Profile Photo and Basic Info */}
           <div className="flex flex-col items-center text-center">
             <Avatar className="w-32 h-32 ring-4 ring-blue-500/20 mb-4">
-              <AvatarImage src={student.profilePhoto || "/placeholder.svg?height=120&width=120"} alt="Student" />
+              <AvatarImage src={student.profilePhoto || ""} alt="Student" />
               <AvatarFallback className="text-3xl font-semibold bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
                 {student.firstName[0]}
                 {student.lastName[0]}
               </AvatarFallback>
             </Avatar>
-            <div className="w-full max-w-sm mt-4">
-              <Label htmlFor="profile-picture" className="sr-only">Upload Profile Picture</Label>
-              <Input
-                id="profile-picture"
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="mb-2"
-              />
-              <Button
-                onClick={handleUpload}
-                disabled={!selectedFile || uploading}
-                className="w-full"
-              >
-                {uploading ? "Uploading..." : "Upload Picture"}
-              </Button>
-            </div>
             <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
               {student.firstName} {student.middleName} {student.lastName}
             </h3>
@@ -175,18 +158,6 @@ export function StudentProfile({ student }: StudentProfileProps) {
                   <span className="text-slate-600 dark:text-slate-400">Gender:</span>
                   <span className="text-slate-800 dark:text-white capitalize">{student.gender}</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <MapPin className="w-4 h-4 text-slate-500" />
-                  <span className="text-slate-600 dark:text-slate-400">Address:</span>
-                  <span className="text-slate-800 dark:text-white">{student.address}</span>
-                </div>
-                {student.mentor && (
-                  <div className="flex items-center gap-3">
-                    <User className="w-4 h-4 text-slate-500" />
-                    <span className="text-slate-600 dark:text-slate-400">Mentor:</span>
-                    <Badge variant="outline">{student.mentor}</Badge>
-                  </div>
-                )}
               </div>
             </div>
           </div>

@@ -1,45 +1,47 @@
 "use client";
 import React, { useState } from 'react';
 import { Linkedin, Twitter, Mail, Github } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const OurTeam = () => {
   const [hoveredMember, setHoveredMember] = useState<number | null>(null);
+  const { toast } = useToast();
 
   const teamMembers = [
     {
       id: 1,
       name: "Shailesh More",
-      role: "HEAD",
+      role: "PRESIDENT",
       bio: "Visionary leader who inspires teams, fosters collaboration, and drives innovation to transform ideas into real-world impact.",
       image: "/images/SHAILESH.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/shailesh-more/",
         twitter: "#",
-        email: "sarah@company.com"
+        email: "shailesh982004@gmail.com"
       }
     },
     {
       id: 2,
       name: "Neeraj Kharde",
-      role: "SCC",
+      role: "VICE PRESIDENT",
       bio: "Full-stack architect passionate about scalable solutions and emerging technologies.",
       image: "/images/NEERAJ.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/neerajkharde/",
         github: "#",
-        email: "michael@company.com"
+        email: "neerajkharde7@gmail.com"
       }
     },
     {
       id: 3,
       name: "Pranav Joshi",
-      role: "Team",
+      role: "DESIGN HEAD",
       bio: "Creative strategist specializing in user experience and brand identity design.",
       image: "/images/PRNAV.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/pranav-joshi-1180b328b/",
         twitter: "#",
-        email: "emily@company.com"
+        email: "pranavpjoshi2005@gmail.com"
       }
     },
     {
@@ -51,7 +53,7 @@ const OurTeam = () => {
       social: {
         linkedin: "https://www.linkedin.com/in/atharv-nimangare-3399a72aa/",
         github: "#",
-        email: "david@company.com"
+        email: "atharvnimangare1@gmail.com"
       }
     },
     {
@@ -63,7 +65,7 @@ const OurTeam = () => {
       social: {
         linkedin: "https://www.linkedin.com/in/subodh-patil-96a15a296/",
         twitter: "#",
-        email: "lisa@company.com"
+        email: "subodhgp123@gmail.com"
       }
     },
     {
@@ -81,17 +83,17 @@ const OurTeam = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-400 via-red-500 to-pink-500 py-20 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-400 via-red-500 to-pink-500 dark:from-gray-900 dark:via-gray-800 dark:to-gray-950 py-20 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-20">
           <div className="inline-block">
-            <h2 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-6 animate-pulse">
+            <h2 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent mb-6 animate-pulse">
               Our Team
             </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-purple-400 to-pink-400 mx-auto rounded-full"></div>
+            <div className="h-1 w-24 bg-gradient-to-r from-blue-700 to-purple-700 mx-auto rounded-full"></div>
           </div>
-          <p className="text-xl text-gray-300 mt-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-gray-300 dark:text-gray-400 mt-8 max-w-3xl mx-auto leading-relaxed">
             Meet the brilliant minds behind our success. A diverse team of innovators, creators, and problem-solvers working together to shape the future.
           </p>
         </div>
@@ -195,7 +197,10 @@ const OurTeam = () => {
           <div className="inline-block bg-gradient-to-r from-purple-500 to-pink-500 p-8 rounded-3xl transform hover:scale-105 transition-transform duration-300">
             <h3 className="text-2xl font-bold text-white mb-4">Join Our Amazing Team!</h3>
             <p className="text-purple-100 mb-6">We're always looking for talented individuals to join our mission.</p>
-            <button className="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors duration-300 hover:shadow-lg">
+            <button 
+              className="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors duration-300 hover:shadow-lg"
+              onClick={() => toast({ title: "No openings, try again later." })}
+            >
               View Open Positions
             </button>
           </div>

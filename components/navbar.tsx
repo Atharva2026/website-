@@ -187,7 +187,7 @@ export function Navbar() {
 
                   {currentUser ? (
                     <Avatar className="w-8 h-8">
-                      <AvatarImage src={user?.profilePhoto || "/placeholder-user.jpg"} alt={currentUser.name} />
+                      <AvatarImage src={user?.profilePhoto || ""} alt={currentUser.name} />
                       <AvatarFallback className={`text-white text-xs font-semibold ${currentUser.color}`}>
                         {currentUser.avatar}
                       </AvatarFallback>
@@ -204,7 +204,7 @@ export function Navbar() {
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex items-center space-x-3 py-2">
                         <Avatar className="w-10 h-10">
-                          <AvatarImage src={user?.profilePhoto || "/placeholder.svg"} alt={currentUser.name} />
+                          <AvatarImage src={user?.profilePhoto || ""} alt={currentUser.name} />
                           <AvatarFallback className={`text-white text-sm font-semibold ${currentUser.color}`}>
                             {currentUser.avatar}
                           </AvatarFallback>

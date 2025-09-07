@@ -27,8 +27,6 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts"
 import { useAuth } from "@/contexts/auth-context"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { SessionCodeGenerator } from "@/components/session-code-generator"
-// Import the new SessionManagement component at the top
 import { SessionManagement } from "@/components/session-management"
 import { getSessions, getStudents, createOrUpdateSession, deleteSession, setAttendance, createTest, getTestBySessionId, deleteTest, getQuestionsByTestId, createQuestion, deleteQuestion, getAttendanceData } from "@/lib/supabaseApi"
 
@@ -584,65 +582,6 @@ export function EnhancedAdminDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {/* Session Code Section */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Session Code</label>
-                <div className="flex gap-2 items-center">
-                  <input
-                    type="text"
-                    className="flex-1 border rounded px-2 py-1"
-                    value={sessions.find(s => s.id === activeSession)?.session_code || ''}
-                    onChange={e => {
-                      const updatedSessions = sessions.map(s =>
-                        s.id === activeSession ? { ...s, session_code: e.target.value } : s
-                      )
-                      setSessions(updatedSessions)
-                      debounceTimeout.current && clearTimeout(debounceTimeout.current)
-                      setTestLinkLoading(true)
-                      debounceTimeout.current = setTimeout(async () => {
-                        try {
-                          await createOrUpdateSession({ id: activeSession, session_code: e.target.value })
-                          toast({ title: "Session Code Saved", description: "Session code updated for this session." })
-                        } catch (error: any) {
-                          toast({ title: "Error", description: error?.message || JSON.stringify(error), variant: "destructive" })
-                        } finally {
-                          setTestLinkLoading(false)
-                        }
-                      }, 500)
-                    }}
-                    placeholder="Enter session code (e.g., SELF2024)"
-                  />
-                  {testLinkLoading && <span className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></span>}
-                </div>
-              </div>
-              {/* Test Link Section */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Test Link</label>
-                <div className="flex gap-2 items-center">
-                  <input
-                    type="text"
-                    className="flex-1 border rounded px-2 py-1"
-                    value={testLinkInput}
-                    onChange={e => {
-                      setTestLinkInput(e.target.value)
-                      if (debounceTimeout.current) clearTimeout(debounceTimeout.current)
-                      setTestLinkLoading(true)
-                      debounceTimeout.current = setTimeout(async () => {
-                        try {
-                          await createOrUpdateSession({ id: activeSession, testLink: e.target.value })
-                          toast({ title: "Test Link Saved", description: "Test link updated for this session." })
-                        } catch (error: any) {
-                          toast({ title: "Error", description: error?.message || JSON.stringify(error), variant: "destructive" })
-                        } finally {
-                          setTestLinkLoading(false)
-                        }
-                      }, 500)
-                    }}
-                    placeholder="Paste test link here (e.g., https://...)"
-                  />
-                  {testLinkLoading && <span className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></span>}
-                </div>
-              </div>
               {/* Overall Stats */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
@@ -859,9 +798,6 @@ export function EnhancedAdminDashboard() {
             )}
           </div>
         )}
-
-        {/* Session Code Generator (shown when a session is selected) */}
-        {showSessionDetails && activeSession && <SessionCodeGenerator sessionId={activeSession} />}
 
         {/* Session Management */}
         <SessionManagement />

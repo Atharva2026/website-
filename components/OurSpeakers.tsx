@@ -100,8 +100,8 @@ const OurSpeakers = () => {
   ]
 
   const SpeakerCard: React.FC<SpeakerCardProps> = ({ speaker, index }) => (
-    <div className={`group relative bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 ${
-      speaker.highlight ? 'ring-2 ring-cyan-500 bg-gradient-to-br from-white to-cyan-50' : ''
+    <div className={`group relative bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 ${
+      speaker.highlight ? 'ring-2 ring-cyan-500 bg-gradient-to-br from-white to-cyan-50 dark:from-slate-700 dark:to-cyan-900/20' : 'dark:border-slate-700'
     }`}>
       {/* Card Number */}
       <div className="absolute -top-3 -left-3 w-8 h-8 bg-cyan-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
@@ -115,7 +115,7 @@ const OurSpeakers = () => {
 
       <div className="space-y-3">
         {/* Name */}
-        <h3 className="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition-colors">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white group-hover:text-cyan-600 transition-colors">
           {speaker.name}
         </h3>
         
@@ -125,30 +125,30 @@ const OurSpeakers = () => {
         </p>
         
         {/* Credentials */}
-        <p className="text-gray-600 text-sm leading-relaxed">
+        <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
           {speaker.credentials}
         </p>
       </div>
 
       {/* Hover Effect Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-blue-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-blue-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 dark:from-cyan-900/10 dark:to-blue-900/10"></div>
     </div>
   )
 
   return (
-    <section className="bg-gray-50 py-20 relative overflow-hidden">
+    <section className="bg-gray-50 dark:bg-gray-950 py-20 relative overflow-hidden">
       {/* Background Decoration */}
-      <div className="absolute inset-0 bg-gradient-to-br from-cyan-50 to-blue-50"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-gray-900 dark:to-gray-800"></div>
       <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
             Our <span className="text-cyan-500">Speakers</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Learn from industry experts and distinguished academicians who bring years of experience and expertise to guide your learning journey.
           </p>
         </div>
@@ -185,8 +185,8 @@ const OurSpeakers = () => {
 
         {/* Footer Note */}
         <div className="text-center mt-16">
-          <div className="inline-flex items-center bg-white rounded-full px-8 py-4 shadow-lg">
-            <span className="text-gray-600 text-lg">
+          <div className="inline-flex items-center bg-white dark:bg-slate-800 rounded-full px-8 py-4 shadow-lg">
+            <span className="text-gray-600 dark:text-gray-300 text-lg">
               ...and many other <span className="font-semibold text-cyan-600">eminent personalities</span>
             </span>
             <div className="ml-3 flex space-x-1">
