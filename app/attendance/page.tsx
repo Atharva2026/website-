@@ -18,6 +18,7 @@ import { StudentLoginForm } from "@/components/student-login-form"
 import  StudentRegistrationForm  from "@/components/student-registration-form"
 import { useAuth } from "@/contexts/auth-context"
 import { getSessions, getAttendanceByStudentId } from "@/lib/supabaseApi"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 interface AttendanceSession {
   user: {
@@ -213,20 +214,43 @@ export default function AttendancePage() {
               <CardTitle>Your Attendance History</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {sessions.map((session) => {
-                  const status = attendance[session.id] || 'not-attempted'
-                  return (
-                    <div key={session.id} className={`rounded-lg border p-4 ${status === 'present' ? 'bg-green-50 border-green-200' : status === 'absent' ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'}`}>
-                      <div className="font-semibold text-lg mb-1">{session.name}</div>
-                      <div className="text-sm text-slate-500 mb-2">{new Date(session.date).toLocaleDateString()}</div>
-                      <Badge className={status === 'present' ? 'bg-green-600 text-white' : status === 'absent' ? 'bg-red-600 text-white' : 'bg-slate-400 text-white'}>
-                        {status === 'present' ? 'Present' : status === 'absent' ? 'Absent' : 'Not Marked'}
-                      </Badge>
-                    </div>
-                  )
-                })}
-              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Session</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Score</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sessions.map((session) => {
+                    const status = attendance[session.id] || "not-attempted"
+                    return (
+                      <TableRow key={session.id}>
+                        <TableCell>
+                          <div className="font-semibold">{session.name}</div>
+                          <div className="text-xs text-slate-500">{session.type}</div>
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          <div className="text-sm text-slate-500">{new Date(session.date).toLocaleDateString()}</div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={status === 'present' ? 'bg-green-600 text-white' : status === 'absent' ? 'bg-red-600 text-white' : 'bg-slate-400 text-white'}>
+                            {status === 'present' ? 'Present' : status === 'absent' ? 'Absent' : 'Not Marked'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-slate-500">
+                          {/* Assuming score is not available in this context, so it's empty */}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+              {sessions.length === 0 && (
+                <div className="text-center py-4 text-slate-500 dark:text-slate-400">No attendance records found.</div>
+              )}
             </CardContent>
           </Card>
         </>
