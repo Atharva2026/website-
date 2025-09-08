@@ -24,7 +24,7 @@ const OurTeam = () => {
       id: 2,
       name: "Neeraj Kharde",
       role: "VICE PRESIDENT",
-      bio: "Full-stack architect passionate about scalable solutions and emerging technologies.",
+      bio: "Passionate about emerging technologies and very curious about computer networks. I enjoy tackling problems, learning how systems work, and applying solutions that can scale.",
       image: "/images/NEERAJ.jpg",
       social: {
         linkedin: "https://www.linkedin.com/in/neerajkharde/",

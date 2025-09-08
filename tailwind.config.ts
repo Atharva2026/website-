@@ -84,6 +84,13 @@ const config: Config = {
         "accordion-up": "accordion-up 0.2s ease-out",
         marquee: "marquee 15s linear infinite",
       },
+      animationDuration: {
+        DEFAULT: '200ms',
+        '250': '250ms',
+        '300': '300ms',
+        '400': '400ms',
+        '500': '500ms',
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

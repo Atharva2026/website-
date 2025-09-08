@@ -283,6 +283,7 @@ export default function StudentRegistrationForm() {
             value={formData.rollNumber}
             onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
             placeholder="Roll number"
+            maxLength={5}
             required
           />
         </div>
@@ -295,7 +296,8 @@ export default function StudentRegistrationForm() {
             id="prnNumber"
             value={formData.prnNumber}
             onChange={(e) => setFormData({ ...formData, prnNumber: e.target.value })}
-            placeholder="PRN number"
+            placeholder="PRN number (present on your college ID)"
+            maxLength={8}
             required
           />
         </div>
@@ -364,7 +366,7 @@ export default function StudentRegistrationForm() {
             <SelectTrigger>
               <SelectValue placeholder="Select division" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent side="bottom" align="start" sideOffset={5}>
               {divisions.map((div) => (
                 <SelectItem key={div} value={div}>
                   Division {div}

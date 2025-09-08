@@ -58,6 +58,8 @@ export async function POST(req: Request) {
         console.error("Supabase update error during confirmation:", updateError);
         return NextResponse.json({ error: "DB update failed" }, { status: 500 });
       }
+      // Send email for updated student
+      await sendWelcomeEmail(studentData.email, studentData.firstName, studentData.gender);
       return NextResponse.json({ status: "payment_status_updated", message: "Payment confirmed and student status updated." });
     } else {
       // Insert new student into Supabase
@@ -86,10 +88,54 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "DB insert failed" }, { status: 500 });
       }
       console.log("Student registered successfully after payment:", studentData.email);
+      // Send welcome email for new student
+      await sendWelcomeEmail(studentData.email, studentData.firstName, studentData.gender);
       return NextResponse.json({ status: "success", message: "Student registered successfully." });
     }
   } catch (error) {
     console.error("Confirm registration API error:", error);
     return NextResponse.json({ error: "Server error during registration confirmation" }, { status: 500 });
+  }
+}
+
+async function sendWelcomeEmail(to: string, name: string, gender: string) {
+  try {
+    const maleGroupLink = "https://chat.whatsapp.com/Hy3xGgaIys0ARqHTYHPRza?mode=ems_copy_c"; // TODO: Replace with actual male WhatsApp group link
+    const femaleGroupLink = "https://chat.whatsapp.com/FF0JSSkvCYgLdZUKJTaZWa?mode=ems_copy_c"; // TODO: Replace with actual female WhatsApp group link
+
+    const whatsappLink = gender === "Male" ? maleGroupLink : femaleGroupLink;
+
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/send-email`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `"EthiCraft Club" <${process.env.EMAIL_USER}>`,
+        to,
+        subject: "Welcome to EthiCraft Club 🎉",
+        body: `
+          <p>Hi ${name},</p>
+
+          <p>Welcome to the <b>EthiCraft Club</b>! We’re excited to have you onboard.</p>
+
+          <p>Please join your WhatsApp group here:<br/>
+          <a href="${whatsappLink}" target="_blank">${whatsappLink}</a></p>
+
+          <p>If you face any issues joining the group, feel free to contact us at:<br/>
+          <a href="mailto:ethicraft.pict25@gmail.com">ethicraft.pict25@gmail.com</a></p>
+
+          <br/>
+          <p>Best regards,<br/>EthiCraft Team</p>
+        `,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Failed to send welcome email:', errorData);
+    }
+  } catch (error) {
+    console.error('Error sending welcome email:', error);
   }
 }
