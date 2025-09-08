@@ -51,6 +51,7 @@ export async function POST(req: Request) {
         .update({
           is_paid: true,
           razorpay_payment_id: razorpay_payment_id,
+          queries: studentData.commentsOrQuery || null,
         })
         .or(`email.eq.${studentData.email},prn_number.eq.${studentData.prnNumber}`);
 
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
         mobile_number: studentData.mobileNumber,
         razorpay_payment_id: razorpay_payment_id,
         is_paid: true, // Mark as paid upon successful registration
+        queries: studentData.commentsOrQuery || null, // Save comments or query
       });
 
       if (insertError) {
@@ -103,7 +105,7 @@ async function sendWelcomeEmail(to: string, name: string, gender: string) {
     const maleGroupLink = "https://chat.whatsapp.com/Hy3xGgaIys0ARqHTYHPRza?mode=ems_copy_c"; // TODO: Replace with actual male WhatsApp group link
     const femaleGroupLink = "https://chat.whatsapp.com/FF0JSSkvCYgLdZUKJTaZWa?mode=ems_copy_c"; // TODO: Replace with actual female WhatsApp group link
 
-    const whatsappLink = gender === "Male" ? maleGroupLink : femaleGroupLink;
+    const whatsappLink = gender === "male" ? maleGroupLink : femaleGroupLink;
 
     const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/send-email`, {
       method: 'POST',
@@ -117,16 +119,32 @@ async function sendWelcomeEmail(to: string, name: string, gender: string) {
         body: `
           <p>Hi ${name},</p>
 
-          <p>Welcome to the <b>EthiCraft Club</b>! We’re excited to have you onboard.</p>
+<p>Welcome to the <b>EthiCraft Club</b>! We’re excited to have you onboard.</p>
 
-          <p>Please join your WhatsApp group here:<br/>
-          <a href="${whatsappLink}" target="_blank">${whatsappLink}</a></p>
+<p>Please join your WhatsApp group here:</p>
 
-          <p>If you face any issues joining the group, feel free to contact us at:<br/>
-          <a href="mailto:ethicraft.pict25@gmail.com">ethicraft.pict25@gmail.com</a></p>
+<a href="${whatsappLink}" target="_blank"
+   style="
+     display: inline-block;
+     padding: 12px 20px;
+     background-color: #25D366;
+     color: #fff;
+     text-decoration: none;
+     border-radius: 6px;
+     font-weight: bold;
+     font-size: 14px;
+     font-family: Arial, sans-serif;
+   ">
+   👉🏻 Join WhatsApp Group
+</a>
 
-          <br/>
-          <p>Best regards,<br/>EthiCraft Team</p>
+<p style="margin-top:20px;">If you face any issues joining the group, feel free to contact us at:<br/>
+  <a href="mailto:ethicraft.pict25@gmail.com">ethicraft.pict25@gmail.com</a>
+</p>
+
+<br/>
+<p>Best regards,<br/>EthiCraft Team</p>
+
         `,
       }),
     });

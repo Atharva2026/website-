@@ -37,7 +37,8 @@ export default function StudentRegistrationForm() {
     gender: "",
     currentAddress: "",
     permanentAddress:"",
-    mobileNumber:""
+    mobileNumber:"",
+    commentsOrQuery:"" // New optional field
   })
 
   const [errors, setErrors] = useState({
@@ -122,6 +123,11 @@ export default function StudentRegistrationForm() {
       }
     }
 
+    // Check if commentsOrQuery is empty, if so set it to an empty string
+    if (!formData.commentsOrQuery) {
+      formData.commentsOrQuery = "";
+    }
+
     setIsSubmitting(true)
 
     try {
@@ -142,6 +148,7 @@ export default function StudentRegistrationForm() {
         currentAddress: formData.currentAddress,
         permanentAddress: formData.permanentAddress,
         mobileNumber: formData.mobileNumber,
+        commentsOrQuery: formData.commentsOrQuery || "", // Include new optional field
       }
 
       // Create Razorpay order via API
@@ -466,6 +473,18 @@ export default function StudentRegistrationForm() {
           placeholder="Complete address"
           rows={3}
           required
+        />
+      </div>
+
+      {/* New Optional Field: Any Comment or Query */}
+      <div>
+        <Label htmlFor="commentsOrQuery">Any Comment or Query (Optional)</Label>
+        <Textarea
+          id="commentsOrQuery"
+          value={formData.commentsOrQuery}
+          onChange={(e) => setFormData({ ...formData, commentsOrQuery: e.target.value })}
+          placeholder="Enter any comments or queries here..."
+          rows={3}
         />
       </div>
 

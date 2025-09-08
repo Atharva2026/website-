@@ -29,16 +29,31 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import React from "react"
+import { useTheme } from "next-themes"
 
 export function Navbar() {
-  const [isDark, setIsDark] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const [isDark, setIsDark] = useState(theme === "dark") 
   const { user, isAuthenticated, isAdminAuthenticated, logout } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
 
+  // Add an effect to apply dark mode class on initial load
+  React.useEffect(() => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+      setIsDark(true);
+    } else {
+      document.documentElement.classList.remove("dark");
+      setIsDark(false);
+    }
+  }, [theme]);
+
   const toggleTheme = () => {
-    setIsDark(!isDark)
-    document.documentElement.classList.toggle("dark")
+    setTheme(theme === "dark" ? "light" : "dark")
+    // setIsDark(!isDark)
+    // document.documentElement.classList.toggle("dark")
   }
 
   const handleLogout = () => {
