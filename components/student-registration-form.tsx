@@ -19,7 +19,7 @@ import { createOrUpdateStudent, getStudents } from "@/lib/supabaseApi"
 
 const branches = ["CE", "ENTC", "IT", "ECE", "AIDS"]
 const divisions = Array.from({ length: 13 }, (_, i) => (i + 1).toString())
-const REGISTRATION_FEE = 1 // INR
+const REGISTRATION_FEE = 260 // INR
 
 export default function StudentRegistrationForm() {
   const [formData, setFormData] = useState({
