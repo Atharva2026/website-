@@ -200,9 +200,20 @@ export function UpcomingTests() {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2 ml-4">
-                  <Badge className="bg-blue-500 text-white text-xs rounded-full px-3 py-1 font-semibold">
-                    <span className="flex items-center gap-1">Upcoming</span>
-                  </Badge>
+                  {(() => {
+                    const scoreEntry = studentScores.find((s) => s.test_id === test.id)
+                    return (
+                      <Badge className={`${scoreEntry ? 'bg-green-500' : 'bg-blue-500'} text-white text-xs rounded-full px-3 py-1 font-semibold`}>
+                        <span className="flex items-center gap-1">
+                          {scoreEntry ? (
+                            <><CheckCircle className="w-3 h-3 mr-1" /> Test Submitted</>
+                          ) : (
+                            <><Clock className="w-3 h-3 mr-1" /> Upcoming</>
+                          )}
+                        </span>
+                      </Badge>
+                    )
+                  })()}
                   <Badge variant="outline" className="text-xs rounded-full px-3 py-1 font-semibold">
                     {test.sessions.type}
                   </Badge>

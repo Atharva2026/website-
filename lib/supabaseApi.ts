@@ -63,14 +63,39 @@ export const getStudentTestScores = async (studentId: string) => {
 }
 
 export const getTestScoresByStudentId = async (studentId: string) => {
-  const { data, error } = await supabase
+  const { data: scoresData, error: scoresError } = await supabase
     .from("test_scores")
     .select("*")
-    .eq("student_id", studentId)
+    .eq("student_id", studentId);
 
-  if (error) throw error
-  return data
-}
+  if (scoresError) throw scoresError;
+
+  if (!scoresData || scoresData.length === 0) {
+    return [];
+  }
+
+  // Extract unique test_ids from the fetched scores
+  const testIds = [...new Set(scoresData.map(score => score.test_id))];
+
+  // Fetch the related tests to get their session_ids
+  const { data: testsData, error: testsError } = await supabase
+    .from("tests")
+    .select("id, session_id")
+    .in("id", testIds);
+
+  if (testsError) throw testsError;
+
+  const testIdToSessionIdMap = new Map();
+  testsData.forEach(test => {
+    testIdToSessionIdMap.set(test.id, test.session_id);
+  });
+
+  // Map the scores to include session_id
+  return scoresData.map(score => ({
+    ...score,
+    session_id: testIdToSessionIdMap.get(score.test_id), // Get session_id from the map
+  }));
+};
 
 export const getScoreData = async (studentId: string) => {
   const { data, error } = await supabase
@@ -277,6 +302,13 @@ export const getActivePublishedTests = async () => {
     .filter(Boolean);
 
   return testsWithActiveSessions;
+}
+
+export const getTests = async () => {
+  const { data, error } = await supabase.from("tests").select("*")
+
+  if (error) throw error
+  return data
 }
 
 export const getStudentTestScoresWithTest = async (studentId: string) => {

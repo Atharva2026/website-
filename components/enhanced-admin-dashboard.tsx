@@ -454,6 +454,19 @@ export function EnhancedAdminDashboard() {
     return scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0
   }
 
+  const calculateAttendancePercentage = (student: Student, allSessions: any[]) => {
+    if (!student.attendance || allSessions.length === 0) return 0;
+
+    let attendedCount = 0;
+    for (const session of allSessions) {
+      if (student.attendance[session.id] === "present") {
+        attendedCount++;
+      }
+    }
+    
+    return (attendedCount / allSessions.length) * 100;
+  };
+
   const stats = {
     total: filteredStudents.length,
     male: filteredStudents.filter((s) => s.gender.toLowerCase() === "male").length,
@@ -1064,6 +1077,27 @@ export function EnhancedAdminDashboard() {
                         {selectedStudent.sgpaSem2 && (
                           <span className="text-sm text-slate-700 dark:text-slate-200">Sem 2: <span className="font-bold">{selectedStudent.sgpaSem2}</span></span>
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Attendance Percentage Section */}
+                  {selectedStudent.attendance && Object.keys(selectedStudent.attendance).length > 0 && (
+                    <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg mb-4">
+                      <h5 className="font-semibold text-green-800 dark:text-green-200 mb-2 flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Overall Attendance
+                      </h5>
+                      <div className="flex items-center gap-4">
+                        <span className="text-sm text-slate-700 dark:text-slate-200">
+                          Attendance Rate: <span className="font-bold text-base">{calculateAttendancePercentage(selectedStudent, sessions).toFixed(1)}%</span>
+                        </span>
+                        <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded overflow-hidden">
+                          <div
+                            className="h-2 bg-green-500 rounded"
+                            style={{ width: `${calculateAttendancePercentage(selectedStudent, sessions).toFixed(1)}%` }}
+                          ></div>
+                        </div>
                       </div>
                     </div>
                   )}

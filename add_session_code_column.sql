@@ -11,11 +11,32 @@ ALTER TABLE test_scores ADD COLUMN IF NOT EXISTS test_id uuid references tests(i
 DO $$
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM pg_indexes WHERE tablename = 'test_scores' AND indexname = 'test_scores_student_id_session_id_key'
+        SELECT 1 FROM pg_indexes WHERE tablename = 'test_scores' AND indexname = 'test_scores_student_id_test_id_key'
     ) THEN
-        EXECUTE 'DROP INDEX test_scores_student_id_session_id_key';
+        EXECUTE 'DROP INDEX test_scores_student_id_test_id_key';
     END IF;
-END $$;
 
--- Add new unique constraint on (student_id, test_id)
-CREATE UNIQUE INDEX IF NOT EXISTS test_scores_student_id_test_id_key ON test_scores(student_id, test_id); 
+    -- Add a new unique constraint on student_id and test_id if it doesn't exist
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_indexes WHERE tablename = 'test_scores' AND indexname = 'test_scores_student_id_test_id_key'
+      ) THEN
+        EXECUTE 'CREATE UNIQUE INDEX test_scores_student_id_test_id_key ON test_scores (student_id, test_id)';
+      END IF;
+
+    -- Remove the session_id column if it exists
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'test_scores' AND column_name = 'session_id'
+    ) THEN
+        EXECUTE 'ALTER TABLE test_scores DROP COLUMN session_id';
+    END IF;
+
+    -- Add the test_id column if it doesn't exist
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns WHERE table_name = 'test_scores' AND column_name = 'test_id'
+    ) THEN
+        EXECUTE 'ALTER TABLE test_scores ADD COLUMN test_id UUID REFERENCES tests(id) ON DELETE CASCADE';
+    END IF;
+
+  END IF;
+END;
+$$; 

@@ -49,13 +49,14 @@ export default function HomePage() {
             <div className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
               <iframe
                 className="w-full h-full"
-                src="https://www.youtube.com/embed/p2K-JkkPr5o?si=WCS_mzkaeHi0oYOC"
-                title="Ethicraft Club Introduction"
+                src="https://www.youtube.com/embed/IYPzxsx4u5s?si=YwA1_EZJ7kIfspOz"
+                title="YouTube video player"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               ></iframe>
+
             </div>
           </div>
           {/* 🖼️ Slideshow of Past Activities */}

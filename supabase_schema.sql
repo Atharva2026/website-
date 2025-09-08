@@ -71,10 +71,10 @@ create table attendance (
 create table test_scores (
   id uuid primary key default gen_random_uuid(),
   student_id uuid references students(id) on delete cascade,
-  session_id text references sessions(id) on delete cascade,
+  test_id uuid references tests(id) on delete cascade, -- New foreign key to tests table
   score integer not null,
   answers jsonb not null, -- array of integers (selected options)
-  unique (student_id, session_id)
+  unique (student_id, test_id) -- Updated unique constraint
 );
 
 -- 7. Admins Table (optional)

@@ -36,6 +36,20 @@ export function AttendanceTable() {
     }
   }, [user])
 
+  useEffect(() => {
+    const handleScoresUpdate = () => {
+      if (user) {
+        loadData()
+      }
+    }
+
+    window.addEventListener("scoresUpdated", handleScoresUpdate)
+
+    return () => {
+      window.removeEventListener("scoresUpdated", handleScoresUpdate)
+    }
+  }, [user])
+
   const loadData = async () => {
     try {
       const sessionsData = await getSessions()
@@ -60,6 +74,9 @@ export function AttendanceTable() {
       } catch (scoreError) {
         console.error("Error loading test scores:", scoreError)
         setTestScores({})
+      } finally {
+        // Dispatch a custom event after all data is loaded
+        window.dispatchEvent(new CustomEvent("scoresUpdated"))
       }
     } catch (error) {
       console.error("Error loading data:", error)
@@ -132,7 +149,6 @@ export function AttendanceTable() {
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Date</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Status</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Score</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -156,15 +172,6 @@ export function AttendanceTable() {
                         {getStatusIcon(status)}
                         {getStatusBadge(status)}
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      {score ? (
-                        <Badge variant="outline" className="bg-blue-50 text-blue-800 rounded-full px-3 py-1 text-xs font-semibold">
-                          {score}%
-                        </Badge>
-                      ) : (
-                        <span className="text-slate-400 text-xs">-</span>
-                      )}
                     </TableCell>
                   </TableRow>
                 )
