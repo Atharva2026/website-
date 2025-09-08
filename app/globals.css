@@ -67,6 +67,10 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+
+  .dark body {
+    color-scheme: dark;
+  }
 }
 
 /* Custom glassmorphism effects */

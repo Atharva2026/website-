@@ -5,6 +5,8 @@ import "./globals.css"
 import { Navbar } from "@/components/navbar"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ToastProvider } from "@/components/toast-provider"
+import { ThemeProvider } from "@/components/theme-provider"
+// import { useTheme } from "next-themes";
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -19,17 +21,27 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  // const { theme } = useTheme();
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <AuthProvider>
-          <ToastProvider>
-            <Navbar />
-            <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-              {children}
-            </main>
-          </ToastProvider>
-        </AuthProvider>
+        
+        <ThemeProvider
+          // key={theme}
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <AuthProvider>
+            <ToastProvider>
+              <Navbar />
+              <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+                {children}
+              </main>
+            </ToastProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

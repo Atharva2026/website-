@@ -17,8 +17,22 @@ export default function HomePage() {
       {/* 🔵 Marquee Strip */}
       <div className="bg-green-600 py-2 overflow-hidden whitespace-nowrap">
         <p className="text-white font-semibold animate-marquee inline-block">
-          🚨 Registrations are open — please register fast! 🚀 🚨 Registrations are open — please register fast! 🚀
+          🚨 Registrations are open — please register fast! 🚀
+          <a
+            href="/register"
+            className="ml-4 mr-6 bg-yellow-400 text-black px-3 py-1 rounded-md font-bold hover:bg-yellow-500 transition"
+          >
+            Register Now
+          </a>
+          🚨 Registrations are open — please register fast! 🚀
+          <a
+            href="/register"
+            className="ml-4 mr-6 bg-yellow-400 text-black px-3 py-1 rounded-md font-bold hover:bg-yellow-500 transition"
+          >
+            Register Now
+          </a>
         </p>
+
       </div>
 
       <div className="container mx-auto px-4 py-10 ">
@@ -27,10 +41,10 @@ export default function HomePage() {
             Welcome to Ethicraft Club
           </h1>
           <p className="mt-4 text-xl md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-  Guided by <strong>Values</strong> and Driven by <strong>Purpose</strong>!
-</p>
+            Guided by <strong>Values</strong> and Driven by <strong>Purpose</strong>!
+          </p>
 
-          <br/>
+          <br />
           <div className="flex justify-center mb-12">
             <div className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
               <iframe

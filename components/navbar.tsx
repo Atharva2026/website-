@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
 import {
@@ -34,26 +33,12 @@ import { useTheme } from "next-themes"
 
 export function Navbar() {
   const { theme, setTheme } = useTheme()
-  const [isDark, setIsDark] = useState(theme === "dark") 
   const { user, isAuthenticated, isAdminAuthenticated, logout } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
 
-  // Add an effect to apply dark mode class on initial load
-  React.useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-      setIsDark(true);
-    } else {
-      document.documentElement.classList.remove("dark");
-      setIsDark(false);
-    }
-  }, [theme]);
-
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark")
-    // setIsDark(!isDark)
-    // document.documentElement.classList.toggle("dark")
   }
 
   const handleLogout = () => {
@@ -191,7 +176,7 @@ export function Navbar() {
           <div className="flex items-center space-x-4">
             {/* Theme Toggle */}
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="w-9 h-9 rounded-full">
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </Button>
 
             {/* User Menu */}
