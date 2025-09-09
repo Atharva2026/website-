@@ -74,15 +74,13 @@ export async function POST(req: Request) {
         date_of_birth: studentData.dateOfBirth,
         branch: studentData.branch,
         division: studentData.division,
-        sgpa_sem1: studentData.sgpaSem1 || "",
-        sgpa_sem2: studentData.sgpaSem2 || "",
         gender: studentData.gender,
         current_address: studentData.currentAddress,
         permanent_address: studentData.permanentAddress,
         mobile_number: studentData.mobileNumber,
         razorpay_payment_id: razorpay_payment_id,
         is_paid: true, // Mark as paid upon successful registration
-        queries: studentData.commentsOrQuery || null, // Save comments or query
+        queries: studentData.commentsOrQuery || "", // Save comments or query
       });
 
       if (insertError) {

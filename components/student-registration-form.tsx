@@ -32,8 +32,6 @@ export default function StudentRegistrationForm() {
     dateOfBirth: undefined as Date | undefined,
     branch: "",
     division: "",
-    sgpaSem1: "",
-    sgpaSem2: "",
     gender: "",
     currentAddress: "",
     permanentAddress:"",
@@ -142,8 +140,6 @@ export default function StudentRegistrationForm() {
         dateOfBirth: formData.dateOfBirth ? format(formData.dateOfBirth, "yyyy-MM-dd") : "",
         branch: formData.branch,
         division: formData.division,
-        sgpaSem1: formData.sgpaSem1 || "",
-        sgpaSem2: formData.sgpaSem2 || "",
         gender: formData.gender,
         currentAddress: formData.currentAddress,
         permanentAddress: formData.permanentAddress,
@@ -156,7 +152,7 @@ export default function StudentRegistrationForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: REGISTRATION_FEE,
+          amount: REGISTRATION_FEE * 100, // Convert to paise
           currency: "INR",
           student: studentNotes, // Pass student data for notes
         }),
@@ -381,36 +377,6 @@ export default function StudentRegistrationForm() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
-
-      {/* SGPA Fields */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="sgpaSem1">SGPA Semester 1 (Optional)</Label>
-          <Input
-            id="sgpaSem1"
-            type="number"
-            step="0.01"
-            min="0"
-            max="10"
-            value={formData.sgpaSem1}
-            onChange={(e) => setFormData({ ...formData, sgpaSem1: e.target.value })}
-            placeholder="e.g., 8.5"
-          />
-        </div>
-        <div>
-          <Label htmlFor="sgpaSem2">SGPA Semester 2 (Optional)</Label>
-          <Input
-            id="sgpaSem2"
-            type="number"
-            step="0.01"
-            min="0"
-            max="10"
-            value={formData.sgpaSem2}
-            onChange={(e) => setFormData({ ...formData, sgpaSem2: e.target.value })}
-            placeholder="e.g., 9.0"
-          />
         </div>
       </div>
 

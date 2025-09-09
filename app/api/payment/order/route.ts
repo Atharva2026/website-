@@ -21,8 +21,8 @@ export async function POST(req: Request) {
 
     // Prepare order options
     const options = {
-      amount: Math.round(amount * 100), // convert INR to paise
-      currency,
+      amount: Math.round(amount), // convert INR to paise
+      currency: "INR",
       receipt: `rcpt_${Date.now()}`,
       notes: { ...student }, // attach student details as notes
     };
@@ -36,6 +36,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error("Order creation failed:", error);
-    return NextResponse.json({ error: error.message || "Order creation failed" }, { status: 500 });
+    return NextResponse.json({ error: error || "Order creation failed" }, { status: 500 });
   }
 }

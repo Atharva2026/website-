@@ -84,13 +84,13 @@ export async function POST(req: Request) {
         date_of_birth: studentData.dateOfBirth,
         branch: studentData.branch,
         division: studentData.division,
-        sgpa_sem1: studentData.sgpaSem1 || "",
-        sgpa_sem2: studentData.sgpaSem2 || "",
         gender: studentData.gender,
         current_address: studentData.currentAddress,
         permanent_address: studentData.permanentAddress,
         mobile_number: studentData.mobileNumber,
         razorpay_payment_id: paymentEntity.id,
+        is_paid: true, 
+        queries: studentData.commentsOrQuery || "",
       });
 
       if (insertError) {
