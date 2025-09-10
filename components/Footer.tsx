@@ -47,7 +47,7 @@ const Footer = () => {
         {/* Tagline */}
         <div className="text-center mt-6">
           <p className="text-lg font-medium text-gray-300">
-            Guided by <strong>Values</strong> and Driven by <strong>Purpose</strong>!
+            Guided by <strong>Values</strong> , Driven by <strong>Purpose</strong>!
           </p>
         </div>
 

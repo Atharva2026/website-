@@ -47,7 +47,7 @@ const OurTeam = () => {
     {
       id: 4,
       name: "Atharva Nimangare",
-      role: "Team",
+      role: "Core Team",
       bio: "Optimizing performance and aligning technology with organizational goals to support strategic decision-making.",
       image: "/images/ATHARVAN.jpg",
       social: {
@@ -59,7 +59,7 @@ const OurTeam = () => {
     {
       id: 5,
       name: "Subodh Patil",
-      role: "Team",
+      role: "Core Team",
       bio: "Data-driven product strategist focused on user needs and market innovation..",
       image: "/images/SUBODH.jpg",
       social: {

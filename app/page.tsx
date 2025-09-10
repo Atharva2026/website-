@@ -41,7 +41,7 @@ export default function HomePage() {
             Welcome to Ethicraft Club
           </h1>
           <p className="mt-4 text-xl md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Guided by <strong>Values</strong> and Driven by <strong>Purpose</strong>!
+            Guided by <strong>Values</strong> , Driven by <strong>Purpose</strong>!
           </p>
 
           <br />
