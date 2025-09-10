@@ -101,7 +101,7 @@ export function Navbar() {
           {/* Logo and Brand */}
           <Link href="/" className="flex items-center space-x-2">
             <img
-              src="/images/logo.png"
+              src="/LOGO.png"
               alt="Ethicraft Club Logo"
               className="w-8 h-8 rounded-lg"
               style={{ objectFit: "contain" }}
@@ -256,15 +256,15 @@ export function Navbar() {
                       </Link>
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem>
+                    {/* <DropdownMenuItem>
                       <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
-                    </DropdownMenuItem>
-
+                    </DropdownMenuItem> */}
+{/* 
                     <DropdownMenuItem>
                       <HelpCircle className="mr-2 h-4 w-4" />
                       <span>Help</span>
-                    </DropdownMenuItem>
+                    </DropdownMenuItem> */}
 
                     <DropdownMenuSeparator />
 
@@ -349,9 +349,9 @@ export function Navbar() {
                   <Link href="/attendance" className="w-full">Self-Attendance Portal</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
+                {/* <DropdownMenuItem asChild>
                   <Link href="/settings" className="w-full">Settings</Link>
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
               </DropdownMenuContent>
             </DropdownMenu>
 

@@ -44,6 +44,19 @@ export default function ActivitySection() {
               />
             </div>
           ))}
+          {/* Navigation Buttons */}
+          <button
+            onClick={() => setIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length)}
+            className="absolute left-4 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white p-3 rounded-full z-20 hover:bg-opacity-75 transition-all"
+          >
+            &lt;
+          </button>
+          <button
+            onClick={() => setIndex((prevIndex) => (prevIndex + 1) % images.length)}
+            className="absolute right-4 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white p-3 rounded-full z-20 hover:bg-opacity-75 transition-all"
+          >
+            &gt;
+          </button>
         </div>
 
         {/* Vision Cards Right */}
