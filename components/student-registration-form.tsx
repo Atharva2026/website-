@@ -454,6 +454,13 @@ export default function StudentRegistrationForm() {
         />
       </div>
 
+      <div className="text-center text-sm text-red-500 mt-4">
+        <p>If you face any issues during registration or if your payment fails, please fill out this Google Form. You can ignore this if your registration was successful.</p>
+        <Button variant="link" onClick={() => window.open('https://forms.gle/4oFqM9FkZNeM2ZUTA', '_blank')} className="text-blue-600 underline">
+          Open Registration Issue Form
+        </Button>
+      </div>
+
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "Processing Payment..." : "Pay & Register"}
       </Button>
