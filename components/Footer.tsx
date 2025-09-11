@@ -6,16 +6,16 @@ const Footer = () => {
     <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Main Content */}
-        <div className="flex flex-col md:flex-row justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between items-center md:items-start">
           {/* Logo + Name */}
           <div className="flex flex-col items-center md:items-start mb-4 md:mb-0">
             <div className="flex items-center">
-              {/* Replace '/LOGO.png' with your actual logo path */}
+              
               <Image
-                src="/LOGO.png"
+                src="/NEW_LOGO.jpg"
                 alt="Ethicraft Logo"
-                width={40}
-                height={40}
+                width={100}
+                height={100}
                 className="mr-2"
               />
               <div className="text-2xl font-bold">Ethicraft</div>
@@ -23,13 +23,13 @@ const Footer = () => {
 
             {/* Contact Info */}
             <div className="mt-2 text-gray-400 text-sm text-center md:text-left">
-              <p>📧 Email: <a href="mailto:Ethicraft.pict25@gmail.com" className="hover:text-white">Ethicraft.pict25@gmail.com</a></p>
+              <p className="mb-1">📧 Email: <a href="mailto:Ethicraft.pict25@gmail.com" className="hover:text-white">Ethicraft.pict25@gmail.com</a></p>
               <p>📞 Number: <a href="tel:294892650" className="hover:text-white">9359069585</a></p>
             </div>
           </div>
 
           {/* Social Links */}
-          <div className="flex space-x-4">
+          <div className="flex space-x-4 mt-4 md:mt-0">
             <Link href="#" className="text-gray-400 hover:text-white transition-colors">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />

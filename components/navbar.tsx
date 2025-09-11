@@ -99,11 +99,12 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo and Brand */}
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center space-x-0">
             <img
-              src="/LOGO.png"
+              src="/NEW_LOGO.jpg"
+
               alt="Ethicraft Club Logo"
-              className="w-8 h-8 rounded-lg"
+              className="w-20 h-20  rounded-lg"
               style={{ objectFit: "contain" }}
             />
             <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
@@ -197,7 +198,7 @@ export function Navbar() {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-64" align="end">
+              <DropdownMenuContent className="w-64" align="end" >
                 {/* Show current user info when logged in */}
                 {currentUser && (
                   <>
