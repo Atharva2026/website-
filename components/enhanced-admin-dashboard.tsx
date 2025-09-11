@@ -300,7 +300,7 @@ export function EnhancedAdminDashboard() {
 
     // Mentor filter
     if (selectedMentor) {
-      filtered = filtered.filter((student) => student.mentor === selectedMentor)
+      filtered = filtered.filter((student) => student.mentor?.trim().toLowerCase() === selectedMentor.toLowerCase())
     }
 
     // Session filter

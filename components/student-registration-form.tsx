@@ -294,7 +294,7 @@ export default function StudentRegistrationForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="prnNumber">PRN Number *</Label>
+          <Label htmlFor="prnNumber">PRN Number / Enrl No. *</Label>
           <Input
             id="prnNumber"
             value={formData.prnNumber}
@@ -342,7 +342,7 @@ export default function StudentRegistrationForm() {
               </PopoverContent>
             </Popover>
           </div>
-          <p className="text-xs text-slate-500 mt-1">  You can type the date</p>
+          <p className="text-xs text-slate-500 mt-1">  You can also type the date</p>
         </div>
       </div>
 
