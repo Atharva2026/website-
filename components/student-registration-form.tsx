@@ -299,7 +299,7 @@ export default function StudentRegistrationForm() {
             id="prnNumber"
             value={formData.prnNumber}
             onChange={(e) => setFormData({ ...formData, prnNumber: e.target.value })}
-            placeholder="PRN number (present on your college ID)"
+            placeholder="Enrl number (present on your college ID)"
             maxLength={8}
             required
           />
@@ -396,10 +396,10 @@ export default function StudentRegistrationForm() {
             <RadioGroupItem value="female" id="female" />
             <Label htmlFor="female">Female</Label>
           </div>
-          <div className="flex items-center space-x-2">
+          {/* <div className="flex items-center space-x-2">
             <RadioGroupItem value="other" id="other" />
             <Label htmlFor="other">Other</Label>
-          </div>
+          </div> */}
         </RadioGroup>
       </div>
       <div>
