@@ -9,12 +9,21 @@ const images = [
   { src: '/activities/activity3.jpg', alt: 'Club activity 3' },
   { src: '/activities/activity4.jpg', alt: 'Club activity 4' },
   { src: '/activities/activity5.jpg', alt: 'Club activity 5' },
+  { src: '/activities/activity6.jpg', alt: 'Club activity 6' },
   { src: '/activities/activity7.jpg', alt: 'Club activity 7' },
   { src: '/activities/activity8.jpg', alt: 'Club activity 8' },
   { src: '/activities/activity9.jpg', alt: 'Club activity 9' },
   { src: '/activities/activity10.jpg', alt: 'Club activity 10' },
-  //{ src: '/activities/activity11.jpg', alt: 'Club activity 11' },
+  { src: '/activities/activity11.jpg', alt: 'Club activity 11' },
   { src: '/activities/activity12.jpg', alt: 'Club activity 12' },
+  { src: '/activities/activity13.jpg', alt: 'Club activity 13' },
+  { src: '/activities/activity14.jpg', alt: 'Club activity 14' },
+  { src: '/activities/activity15.jpg', alt: 'Club activity 15' },
+  { src: '/activities/activity16.jpg', alt: 'Club activity 16' },
+  { src: '/activities/activity17.jpg', alt: 'Club activity 17' }
+  
+
+
 
 
 ];
