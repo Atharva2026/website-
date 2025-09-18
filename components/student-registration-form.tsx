@@ -280,13 +280,13 @@ export default function StudentRegistrationForm() {
           {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
         </div>
         <div>
-          <Label htmlFor="rollNumber">Roll Number *</Label>
+          <Label htmlFor="rollNumber">Password*</Label>
           <Input
             id="rollNumber"
             value={formData.rollNumber}
             onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
-            placeholder="Roll number"
-            maxLength={5}
+            placeholder="Enter Password to be used for your future Login"
+            maxLength={8}
             required
           />
         </div>
@@ -294,12 +294,12 @@ export default function StudentRegistrationForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="prnNumber">PRN Number / Enrl No. *</Label>
+          <Label htmlFor="prnNumber">Confirm Password *</Label>
           <Input
             id="prnNumber"
             value={formData.prnNumber}
             onChange={(e) => setFormData({ ...formData, prnNumber: e.target.value })}
-            placeholder="Enrl number (present on your college ID)"
+            placeholder="Enter Password to be used for your future Login"
             maxLength={8}
             required
           />

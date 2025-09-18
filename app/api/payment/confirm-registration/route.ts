@@ -101,8 +101,8 @@ export async function POST(req: Request) {
 
 async function sendWelcomeEmail(to: string, name: string, gender: string) {
   try {
-    const maleGroupLink = "https://chat.whatsapp.com/Hy3xGgaIys0ARqHTYHPRza?mode=ems_copy_c"; // TODO: Replace with actual male WhatsApp group link
-    const femaleGroupLink = "https://chat.whatsapp.com/FF0JSSkvCYgLdZUKJTaZWa?mode=ems_copy_c"; // TODO: Replace with actual female WhatsApp group link
+    const maleGroupLink = "https://chat.whatsapp.com/Ga3H831fMR6C9OqPWb6sy2"; // TODO: Replace with actual male WhatsApp group link
+    const femaleGroupLink = "https://chat.whatsapp.com/KMvsuMXs0L9GkUzGqXarOq"; // TODO: Replace with actual female WhatsApp group link
 
     const whatsappLink = gender === "male" ? maleGroupLink : femaleGroupLink;
 
@@ -120,7 +120,7 @@ async function sendWelcomeEmail(to: string, name: string, gender: string) {
 
 <p>Welcome to the <b>EthiCraft Club</b>! We’re excited to have you onboard.</p>
 
-<p>Please join your WhatsApp group here:</p>
+<p>Please join the EthiCraft Official Community Here:</p>
 
 <a href="${whatsappLink}" target="_blank"
    style="

@@ -101,10 +101,10 @@ export function Navbar() {
           {/* Logo and Brand */}
           <Link href="/" className="flex items-center space-x-0">
             <img
-              src="/NEW_LOGO.jpg"
+              src="/LOGO.png"
 
               alt="Ethicraft Club Logo"
-              className="w-20 h-20  rounded-lg"
+              className="w-14 h-14  rounded-lg"
               style={{ objectFit: "contain" }}
             />
             <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">

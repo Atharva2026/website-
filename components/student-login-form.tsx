@@ -57,12 +57,12 @@ export function StudentLoginForm() {
       </div>
 
       <div>
-        <Label htmlFor="prnNumber">PRN Number</Label>
+        <Label htmlFor="prnNumber">Password</Label>
         <Input
           id="prnNumber"
           value={formData.prnNumber}
           onChange={(e) => setFormData({ ...formData, prnNumber: e.target.value })}
-          placeholder="Enter your PRN number"
+          placeholder="Enter your Password"
           required
           // disabled={isAdminAuthenticated} // Removed as per new_code
         />

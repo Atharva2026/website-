@@ -18,10 +18,10 @@ interface SpeakerCardProps {
 const OurSpeakers = () => {
   const technicalFaculty: Speaker[] = [
     {
-      name: "Dr. Amber Sayal",
-      role: "Client Partner @ Tata Consultancy Services",
-      credentials: "Ph.D. IIFT",
-      photo: "/speakers/AmberSayal.jpg",   // 👈 put your file in public/speakers/
+      name: "Mr. Niranjan Pendharkar",
+      role: "Google",
+      credentials: "ME. IISC Bangalore | BE. VNIT Nagpur",
+      photo: "/speakers/NiranjanPendharkar.jpg",
       highlight: true
     },
     {
@@ -32,10 +32,10 @@ const OurSpeakers = () => {
       highlight: true
     },
     {
-      name: "Mr. Niranjan Pendharkar",
-      role: "Google",
-      credentials: "ME. IISC Bangalore | BE. VNIT Nagpur",
-      photo: "/speakers/NiranjanPendharkar.jpg",
+      name: "Dr. Amber Sayal",
+      role: "Client Partner @ Tata Consultancy Services",
+      credentials: "Ph.D. IIFT",
+      photo: "/speakers/AmberSayal.jpg",   // 👈 put your file in public/speakers/
       highlight: true
     },
     {
@@ -72,7 +72,8 @@ const OurSpeakers = () => {
       credentials: "SAFe 4 agilist | ICP-ACC | PMP | CSQA | CSM | CBAP",
       photo: "/speakers/AnandPatil.jpg",
       highlight: true
-    }, {
+    }, 
+    {
       name: "Mr. Milind Ankleshwar",
       role: "Course Trainer & Syllabus Designer (SPPU)",
       credentials: "Founder Director, Mass Technologies",

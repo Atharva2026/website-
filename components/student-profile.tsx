@@ -126,9 +126,9 @@ export function StudentProfile({ student }: StudentProfileProps) {
             <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
               {student.firstName} {student.middleName} {student.lastName}
             </h3>
-            <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mb-4">
+            {/* <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mb-4">
               {student.rollNumber}
-            </Badge>
+            </Badge> */}
             <Badge
               variant={"default"}
               className={"bg-green-600"}
@@ -167,14 +167,14 @@ export function StudentProfile({ student }: StudentProfileProps) {
             <div>
               <h4 className="font-semibold text-slate-800 dark:text-white mb-3 text-lg">Academic Information</h4>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
+                {/* <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">PRN Number:</span>
                   <span className="text-slate-800 dark:text-white font-mono">{student.prnNumber}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">Roll Number:</span>
                   <span className="text-slate-800 dark:text-white font-mono">{student.rollNumber}</span>
-                </div>
+                </div> */}
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">Branch:</span>
                   <span className="text-slate-800 dark:text-white">{student.branch}</span>

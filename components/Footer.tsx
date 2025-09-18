@@ -12,7 +12,7 @@ const Footer = () => {
             <div className="flex items-center">
               
               <Image
-                src="/NEW_LOGO.jpg"
+                src="/LOGO.png"
                 alt="Ethicraft Logo"
                 width={100}
                 height={100}
@@ -23,8 +23,8 @@ const Footer = () => {
 
             {/* Contact Info */}
             <div className="mt-2 text-gray-400 text-sm text-center md:text-left">
-              <p className="mb-1">📧 Email: <a href="mailto:Ethicraft.pict25@gmail.com" className="hover:text-white">Ethicraft.pict25@gmail.com</a></p>
-              <p>📞 Number: <a href="tel:294892650" className="hover:text-white">9359069585</a></p>
+              <p className="mb-1">📧 Email: <a href="mailto:ethicraft.pict25@gmail.com" className="hover:text-white">ethicraft.pict25@gmail.com</a></p>
+              <p>📞 Number: <a href="tel:294892650" className="hover:text-white">8208753992</a></p>
             </div>
           </div>
 

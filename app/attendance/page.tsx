@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import { CheckCircle, Clock, MapPin, Calendar, Users, UserCheck } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { setAttendance as setAttendanceApi } from "@/lib/supabaseApi"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { StudentLoginForm } from "@/components/student-login-form"
@@ -33,6 +34,7 @@ interface AttendanceSession {
 }
 
 export default function AttendancePage() {
+  const router = useRouter();
   const { user, isAuthenticated, refreshUserData } = useAuth()
   const [sessions, setSessions] = useState<any[]>([])
   const [attendance, setAttendance] = useState<any>({})
@@ -158,9 +160,9 @@ export default function AttendancePage() {
       <div className="flex justify-center gap-2 mt-2">
         <Button
           variant="link"
-          onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+          onClick={() => router.push("/register")}
         >
-          {authMode === 'login' ? 'New user? Register' : 'Already a user? Log in'}
+          New user? Register
         </Button>
       </div>
     </div>

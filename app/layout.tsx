@@ -13,7 +13,12 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Ethicraft Club - Student Portal",
   description: "Ethicraft Club student management system",
-    generator: 'v0.dev'
+    generator: 'v0.dev',
+    icons: {
+      icon: "/LOGO.png",
+      shortcut: "LOGO.png",
+      apple: "LOGO.png",
+    },
 }
 
 export default function RootLayout({
