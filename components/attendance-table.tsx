@@ -146,29 +146,42 @@ export function AttendanceTable() {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50 dark:bg-slate-900/30">
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Session</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Date</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Status</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[120px]">Session Name</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[80px]">Type</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[150px]">Description</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[80px]">Venue</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[80px]">Time</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[100px]">Date</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-200 min-w-[100px]">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sessions.map((session) => {
                 const status = getAttendanceStatus(session.id)
-                const score = getTestScore(session.id)
+                // const score = getTestScore(session.id) // Not directly used in this display
 
                 return (
                   <TableRow key={session.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
-                    <TableCell>
-                      <div>
-                        <div className="font-medium text-base">{session.name}</div>
-                        <div className="text-xs text-slate-500">{session.type}</div>
-                      </div>
+                    <TableCell className="align-top py-2">
+                      <div className="font-medium text-base whitespace-normal">{session.name}</div>
                     </TableCell>
-                    <TableCell>
-                      <div className="text-xs">{new Date(session.date).toLocaleDateString()}</div>
+                    <TableCell className="align-top py-2">
+                      <div className="text-xs text-slate-700 dark:text-slate-400 whitespace-normal">{session.type}</div>
                     </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
+                    <TableCell className="align-top py-2">
+                      <div className="text-xs text-slate-700 dark:text-slate-400 whitespace-normal max-w-[150px]">{session.description}</div>
+                    </TableCell>
+                    <TableCell className="align-top py-2">
+                      <div className="text-xs whitespace-normal">{session.venue}</div>
+                    </TableCell>
+                    <TableCell className="align-top py-2">
+                      <div className="text-xs whitespace-normal">{session.time}</div>
+                    </TableCell>
+                    <TableCell className="align-top py-2">
+                      <div className="text-xs whitespace-normal">{new Date(session.date).toLocaleDateString()}</div>
+                    </TableCell>
+                    <TableCell className="align-top py-2">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
                         {getStatusIcon(status)}
                         {getStatusBadge(status)}
                       </div>

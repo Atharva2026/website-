@@ -27,6 +27,7 @@ interface Student {
   registrationDate: string
   isPaid: boolean
   mentor?: string
+  mobileNumber?: string
 }
 
 interface AuthContextType {
@@ -134,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile_photo: updatedUser.profilePhoto,
       registration_date: updatedUser.registrationDate,
       is_paid: updatedUser.isPaid,
+      mobile_number: updatedUser.mobileNumber, // Changed from phone to mobile_number
     })
     setUser(updatedUser)
     if (typeof window !== 'undefined') {
@@ -163,6 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       registrationDate: fresh.registration_date,
       isPaid: fresh.is_paid,
       mentor: fresh.mentor,
+      mobileNumber: fresh.mobile_number, // Changed from phone to mobileNumber
     }
     setUser(freshUser)
     if (typeof window !== 'undefined') {
